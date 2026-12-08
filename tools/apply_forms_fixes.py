@@ -178,6 +178,10 @@ V['يَحْزُن'] = ['حَزِنَ', 'يَحْزَنُ', 'اِحْزَنْ', [
 N = F['n']
 N['عِصِيّ'] = ['عَصًا', [['عِصِيٌّ', 1], ['عُصِيٌّ', 0], ['أَعْصٍ', 0]], 'عَصًا', [0, 0]]
 N['مَلْك'] = ['مَلْكٌ', [], '', [0, 0], 'verbal noun (maṣdar) of مَلَكَ يَمْلِكُ: ownership, authority, one’s own will — not مَلَك “angel”']
+# 6. مَحِلّ (flag 22:33): place of sacrifice / destination is maḥill (noun of place of حَلَّ يَحِلُّ), not maḥall
+N['مَحِلّ'][0] = 'مَحِلٌّ'
+# 7. ثَانِي (flag 22:9): ثَانِيَ عِطْفِهِ is the active participle of ثَنَى يَثْنِي (to fold, bend, turn); 9:40 ثَانِيَ اثْنَيْنِ is the ordinal 'second'
+N['ثانِي'] = ['ثَانِي', [], '', [1, 0], 'ism fāʿil of ثَنَى يَثْنِي “to fold, bend, turn”: “turning, bending” in 22:9 (ثَانِيَ عِطْفِهِ); the ordinal “second” elsewhere (9:40 ثَانِيَ اثْنَيْنِ)']
 F.setdefault('meta', {})['fixes'] = '16 Nov 2026: passive-only verbs shown in the active, maṣdars added, نُكِسُ/يُخَيَّلُ/… (tools/apply_forms_fixes.py)'
 json.dump(F, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(log)

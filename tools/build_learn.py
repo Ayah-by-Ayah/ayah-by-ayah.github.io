@@ -63,6 +63,9 @@ for s in range(1, 115):
         r = V[lem]; k = (r['madi'], r['mud'])
         e = fil.setdefault(k, dict(r, ayahs=set(), first=10**9))
         e['ayahs'].update(d['surahs'][str(s)]); e['first'] = min(e['first'], d['first'][str(s)])
+    if s == 22:  # flag 22:9: ثَانِيَ عِطْفِهِ is the participle of ثَنَى (turning/bending), not the ordinal 'second'
+        for k, e in ism.items():
+            if k[0] == 'ثَانِي': e['mean'] = 'turning, bending (ism fāʿil of ثَنَى يَثْنِي)'
     def out(m, kind):
         rows = sorted(m.values(), key=lambda e: e['first'])
         for k, e in m.items():
