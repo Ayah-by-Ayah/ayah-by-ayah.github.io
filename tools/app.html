@@ -1424,6 +1424,67 @@ function xItems(doc, lo, hi){
   /* order of first appearance in the range */
   return lo === undefined ? out : out.sort((x, y) => (x.ay[0] || 0) - (y.ay[0] || 0));
 }
+/* every other word of the range, from grammar/<s>.json: particles, pronouns, relative and demonstrative words, names, and any noun or verb the tables miss */
+const xNH = w => String(w || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/ٱ/g, "ا");
+const XFW = {  /* "TAG|letters" or "letters": [display, meaning] */
+  "P|من": ["مِنْ", "from, of"], "P|في": ["فِي", "in"], "P|على": ["عَلَى", "on, upon"], "P|الى": ["إِلَى", "to"], "P|إلى": ["إِلَى", "to"], "P|عن": ["عَنْ", "from, about"], "P|حتى": ["حَتَّى", "until"],
+  "ACC|إن": ["إِنَّ", "indeed"], "ACC|أن": ["أَنَّ", "that"], "ACC|لعل": ["لَعَلَّ", "perhaps, so that"], "ACC|لكن": ["لٰكِنَّ", "but"], "ACC|كأن": ["كَأَنَّ", "as if"], "ACC|ليت": ["لَيْتَ", "if only"],
+  "COND|إن": ["إِنْ", "if"], "NEG|إن": ["إِنْ", "not"], "CERT|إن": ["إِنْ", "indeed"], "SUB|أن": ["أَنْ", "that, to"], "INT|أن": ["أَنْ", "that"],
+  "NEG|لا": ["لَا", "not, no"], "PRO|لا": ["لَا", "do not"], "NEG|ما": ["مَا", "not"], "NEG|لم": ["لَمْ", "did not"], "NEG|لن": ["لَنْ", "will never"], "NEG|لما": ["لَمَّا", "not yet"],
+  "EXP|إلا": ["إِلَّا", "except, only"], "CERT|قد": ["قَدْ", "certainly, already"], "CONJ|ثم": ["ثُمَّ", "then"], "CONJ|أو": ["أَوْ", "or"], "CONJ|أم": ["أَمْ", "or"],
+  "COND|لو": ["لَوْ", "if"], "SUB|لو": ["لَوْ", "if"], "COND|لولا": ["لَوْلَا", "if not for"], "EXH|لولا": ["لَوْلَا", "why not"], "RET|بل": ["بَلْ", "rather, nay"], "INC|بل": ["بَلْ", "rather"], "INC|حتى": ["حَتَّى", "until"],
+  "INTG|هل": ["هَلْ", "is? do? (question)"], "AMD|لكن": ["لٰكِنْ", "but"], "EXL|أما": ["أَمَّا", "as for"], "EXL|إما": ["إِمَّا", "either, whether"], "FUT|سوف": ["سَوْفَ", "will (soon)"],
+  "SUR|إذا": ["إِذَا", "behold, suddenly"], "ATT|ألا": ["أَلَا", "indeed, beware"], "AVR|كلا": ["كَلَّا", "no indeed, by no means"], "ANS|إذا": ["إِذًا", "then, in that case"], "ANS|بلى": ["بَلَى", "yes indeed"], "ANS|نعم": ["نَعَمْ", "yes"], "SUB|كي": ["كَيْ", "so that"], "SUB|ما": ["مَا", "that, what"], "PREV|ما": ["مَا", "(only, ever)"], "VOC|يا": ["يَا", "O"],
+  "REL|ما": ["مَا", "what, that which"], "INTG|ما": ["مَا", "what?"], "COND|ما": ["مَا", "whatever"], "REL|من": ["مَنْ", "who, whoever"], "COND|من": ["مَنْ", "whoever"], "INTG|من": ["مَنْ", "who?"],
+  "T|إذا": ["إِذَا", "when"], "T|إذ": ["إِذْ", "when"], "T|لما": ["لَمَّا", "when"], "LOC|مع": ["مَعَ", "with"], "LOC|لدى": ["لَدَى", "with, at"], "INTG|أنى": ["أَنَّى", "how? from where?"], "INTG|ماذا": ["مَاذَا", "what?"], "INTG|أين": ["أَيْنَ", "where?"], "INTG|متى": ["مَتَى", "when?"], "INTG|كيف": ["كَيْفَ", "how?"],
+  "الذي": ["الَّذِي", "who, which"], "الذين": ["الَّذِينَ", "those who"], "التي": ["الَّتِي", "who, which (f.)"], "اللذين": ["اللَّذَيْنِ", "the two who"], "اللاتي": ["اللَّاتِي", "those who (f.)"], "اللائي": ["اللَّائِي", "those who (f.)"],
+  "ذلك": ["ذٰلِكَ", "that"], "ذلكم": ["ذٰلِكُمْ", "that"], "تلك": ["تِلْكَ", "that (f.)"], "هذا": ["هٰذَا", "this"], "هذه": ["هٰذِهِ", "this (f.)"], "هذان": ["هٰذَانِ", "these two"], "هؤلاء": ["هٰؤُلَاءِ", "these"], "أولئك": ["أُولٰئِكَ", "those"], "ذلكما": ["ذٰلِكُمَا", "that"],
+  "هو": ["هُوَ", "he, it"], "هي": ["هِيَ", "she, it"], "هى": ["هِيَ", "she, it"], "هم": ["هُمْ", "they"], "هما": ["هُمَا", "they both"], "هن": ["هُنَّ", "they (f.)"], "أنت": ["أَنْتَ", "you"], "أنتم": ["أَنْتُمْ", "you (all)"], "أنتما": ["أَنْتُمَا", "you both"], "أنا": ["أَنَا", "I"], "نحن": ["نَحْنُ", "we"],
+  "PN|الله": ["اللّٰهُ", "Allah"]
+};
+const XFK = {P: "preposition", ACC: "particle", NEG: "negative particle", PRO: "prohibition", CONJ: "conjunction", COND: "conditional", RES: "particle of exception", EXP: "particle of exception", INTG: "question word", PRON: "pronoun", REL: "relative pronoun", DEM: "demonstrative", PN: "proper name", T: "time word", LOC: "place word", VOC: "vocative"};
+const xKind = w => w.t || (w.k === "n" ? "noun" : "verb");
+function xGlossOf(w, seg){
+  let g = String(w[1] || "");
+  const pre = w[2].filter(x => /PREF/.test(x[2])), suf = w[2].filter(x => /SUFF/.test(x[2]) && /PRON/.test(x[2]));
+  g = g.replace(/\([^)]*\)/g, " ").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim();
+  if (pre.length) g = g.replace(/^(and|so|then|but|or|in|by|with|for|to|of|from|like|will|the|did|is|are|o)\s+/i, "");
+  if (suf.length) g = g.replace(/\s+(them|him|her|it|you|us|me|his|their|our|your|its|my)$/i, "");
+  g = g.replace(/^(the|a|an)\s+/i, "");
+  return g || String(w[1] || "").replace(/[()\[\]]/g, "").trim();
+}
+function xRest(all, g, lo, hi){
+  const cov = new Set(), heads = [];
+  for (const w of all) for (const h of w.heads.concat(w.d ? [w.d] : []).flatMap(h => h.split("،")).map(xNB).filter(Boolean)) { cov.add(h); heads.push(h); }
+  const add = new Map();
+  for (let a = lo; a <= hi; a++) (g[a-1] || []).forEach((w, i) => {
+    const stems = w[2].filter(x => !/PREF|SUFF/.test(x[2]));
+    stems.forEach((seg, si) => {
+      const tag = seg[2] || "", t0 = tag.split("|")[0].replace(/^RES$/, "EXP"), lm = (tag.match(/LEM:([^|]+)/) || [])[1];
+      if (t0 === "INL") return;
+      if (t0 === "PRON" && (si > 0 || w[2].some(x => /PREF/.test(x[2]) && /^P\|/.test(x[2])))) return;   /* a pronoun joined to another stem (إِيَّا + كَ) or to a preposition (لَهُ, بِهِ) */
+      const rooted = /ROOT:/.test(tag) && !/^(PRON|DEM|REL)$/.test(t0);
+      let key, disp, mean = "", kind;
+      if (rooted && t0 !== "PN") {
+        const b = xNB(lm); if (!b || cov.has(b) || heads.some(h => h.length >= 3 && b.length >= 3 && xLev1(b, h) && (Math.min(h.length, b.length) >= 4 || h.startsWith(b) || b.startsWith(h)))) return;
+        key = seg[1] + "|" + lm; disp = lm; kind = seg[1] === "V" ? "verb" : "noun";
+      } else {
+        const whole = w[2].filter(x => !/PREF/.test(x[2])).map(x => x[0]).join(""), sf = xNH(whole), byS = /^(PRON|DEM|REL)$/.test(t0) && (XFW[sf] || t0 !== "REL");
+        const base = byS ? sf : xNH(lm || seg[0]), d = XFW[byS ? sf : t0 + "|" + base] || XFW[base];
+        key = (byS ? "s|" : t0 + "|") + base; if (d) { disp = d[0]; mean = d[1]; } else disp = (byS ? whole : lm || seg[0]).replace(/[\u06D6-\u06ED]/g, "").replace(/ٱ/g, "ا");
+        kind = XFK[t0] || (seg[1] === "P" ? "particle" : seg[1] === "V" ? "verb" : "noun");
+        if (seg[1] !== "P" && !/^(PRON|DEM|REL)$/.test(t0) && lm && cov.has(xNB(lm))) return;
+      }
+      let it = add.get(key);
+      if (!it) add.set(key, it = {id: "o|" + key, k: "o", t: kind, a: disp, m: mean, gl: "", gn: 99, ay: [], ex: [], heads: [disp], fix: true});
+      if (!it.ay.includes(a)) { it.ay.push(a); it.ex.push({a, i}); }
+      if (!mean && w[2].length < it.gn) { it.gn = w[2].length; it.gl = xGlossOf(w, seg); }
+    });
+  });
+  const extra = [...add.values()].map(it => { if (!it.m) it.m = it.gl || "—"; delete it.gl; delete it.gn; return it; });
+  /* order of first appearance in the range */
+  return all.concat(extra).sort((x, y) => (x.ay[0] || 0) - (y.ay[0] || 0));
+}
 /* distractor pool: the whole surah, and neighbouring surahs for short ones */
 function xDPool(){
   if (X.dp && X.dpn === X.dpWant.filter(t => xLearn(t)).length) return X.dp;
@@ -1438,6 +1499,7 @@ function xLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i
 function xLink(){
   const g = X.gram; if (!g || X.linked) return; X.linked = true;
   for (const w of X.all) {
+    if (w.fix) continue;
     const hb = w.heads.flatMap(h => h.split("،")).map(xNB).filter(Boolean);
     w.ex = w.ay.map(a => {
       const words = g[a-1] || []; let fuzzy = -1;
@@ -1465,7 +1527,7 @@ function xTrHTML(s, a, hl){
 
 /* --- range state and the exercise set --- */
 let X = null;
-const XSET = 20;
+const XSET = 20, XGR = {};
 function xSetsOf(arr){ if (arr.length <= 30) return [arr]; const out = []; for (let i = 0; i < arr.length; i += XSET) out.push(arr.slice(i, i + XSET)); const l = out[out.length-1]; if (out.length > 1 && l.length < 8) { out.pop(); out[out.length-1] = out[out.length-1].concat(l); } return out; }
 const xRangeKey = E => `${E.s}:${E.from}-${E.to}`;
 const xRangeLabel = () => `${esc(surahOf(X.s).tl)} ${X.s}:${X.lo === X.hi ? X.lo : X.lo + "–" + X.hi}`;
@@ -1473,14 +1535,24 @@ function xEnsure(){
   const E = S.ex, k = xRangeKey(E);
   if (X && X.key === k && X.trLang === S.trLang) return true;
   const doc = xLearn(E.s); if (!doc) return false;
-  const all = xItems(doc, E.from, E.to), whole = xItems(doc);
+  /* the grammar file gives every word of the range, so wait for it too (a failed load falls back to the noun and verb tables) */
+  if (!(E.s in XGR)) { if (!XGR["p" + E.s]) { XGR["p" + E.s] = 1; loadGrammar(E.s).then(g => { XGR[E.s] = g; }, () => { XGR[E.s] = null; }).then(() => { delete XGR["p" + E.s]; if (!M && S.view === "exercise") render(); }); } return false; }
+  const gram = XGR[E.s], whole = xItems(doc);
+  let all = xItems(doc, E.from, E.to);
+  if (gram) all = xRest(all, gram, E.from, E.to);
   const want = [];
   if (whole.length < 24) for (const t of [E.s + 1, E.s - 1, E.s + 2, E.s - 2, E.s + 3, E.s - 3]) if (t >= 1 && t <= 114) want.push(t);
-  X = {key: k, trLang: S.trLang, s: E.s, lo: E.from, hi: E.to, all, sets: xSetsOf(all), set: 0, dpWant: want, view: "home", gram: null, linked: false};
+  for (const w of all) if (!w.fix) w.ex = w.ay.map(a => ({a, i: -1}));
+  X = {key: k, trLang: S.trLang, s: E.s, lo: E.from, hi: E.to, all, set: 0, dpWant: want, view: "home", gram, linked: false};
+  if (gram) {
+    xLink();
+    /* order of first appearance: ayah, then place in the ayah */
+    const at = w => { const e = w.ex.find(x => x.i >= 0) || w.ex[0] || {a: w.ay[0] || 0, i: 0}; return e.a * 1000 + (e.i < 0 ? 999 : e.i); };
+    all.sort((x, y) => at(x) - at(y));
+  }
+  X.sets = xSetsOf(all);
   X.set = Math.max(0, X.sets.findIndex(st => st.some(w => xBox(w) < 3)));
   X.pool = X.sets[X.set] || all;
-  for (const w of all) w.ex = w.ay.map(a => ({a, i: -1}));
-  loadGrammar(E.s).then(g => { if (X && X.s === E.s) { X.gram = g; xLink(); if (S.view === "exercise" && !M && (X.view === "cards" || X.view === "quiz")) xDraw(true); } }).catch(() => {});
   return true;
 }
 function xStats(arr){
@@ -1505,7 +1577,7 @@ function xHome(){
   const nForm = act.filter(xHasForms).length, nSpell = act.filter(xSpellable).length;
   const md = (m, t, d, ok) => `<button type="button" class="mode" data-xm="${m}"${ok === false ? " disabled" : ""}><b>${t}</b><span>${d}</span></button>`;
   let h = `<div class="xrl">Exercises for <b>${xRangeLabel()}</b> · ${X.hi - X.lo + 1} ayah${X.hi > X.lo ? "s" : ""}</div>`;
-  if (!all.length) h += `<p class="muted">The word tables have no nouns or verbs for these ayahs, so only the writing exercise is offered. Choose more ayahs for the word exercises.</p>`;
+  if (!all.length) h += `<p class="muted">The word tables have no words for these ayahs, so only the writing exercise is offered. Choose more ayahs for the word exercises.</p>`;
   else {
     h += `<div class="stats"><div><b>${st.n}</b>words</div><div><b>${st.n - st.known - st.learn}</b>new</div><div><b>${st.learn}</b>learning</div><div><b>${st.known}</b>known</div>${best !== undefined ? `<div><b>${best}%</b>best test</div>` : ""}</div>`;
     if (X.sets.length > 1) {
@@ -1514,7 +1586,7 @@ function xHome(){
   }
   const few = act.length < 2;
   h += `<div class="modes">` +
-    (all.length ? md("list", "1 · Word list", `Every noun and verb of ${X.sets.length > 1 && X.set >= 0 ? "this set" : "these ayahs"} with its meaning and forms. Hide one side to test yourself.`) +
+    (all.length ? md("list", "1 · Word list", `Every word of ${X.sets.length > 1 && X.set >= 0 ? "this set" : "these ayahs"}, nouns, verbs and particles, with its meaning and forms. Each word is listed once. Hide one side to test yourself.`) +
     md("cards", "2 · Flashcards", "See the word, recall it, flip, and mark “Got it” or “Again”. Missed words come back sooner. The back shows the word in its ayah.") +
     md("mean", "3 · Meaning quiz", "10 questions: Arabic to English and English to Arabic.", !few) +
     md("match", "4 · Match", "Pair 6 Arabic words with their meanings.", act.length >= 3) : "") +
@@ -1633,7 +1705,7 @@ function xList(){
   if (hd !== "none") h += `<div class="hint" style="text-align:left">Say the hidden side to yourself, then tap the row to check.</div>`;
   h += `<div class="wtab">` + X.pool.map((w, i) => {
     const r = X.rv && X.rv[i], bk = xBox(w) >= 3;
-    return `<div class="wr" data-xwr="${i}"><div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${w.k === "n" ? "noun" : "verb"}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
+    return `<div class="wr" data-xwr="${i}"><div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${xKind(w)}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
   }).join("") + `</div><button type="button" class="go" data-xm="cards">Practise these with flashcards</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
   return h;
 }
@@ -1708,7 +1780,7 @@ function xSpellNew(){
 function xSpell(){
   const s = X.sw, w = s.w, n = X.sp.length;
   if (X.si >= n) return xHead("Spell it finished", "") + `<div class="q"><div class="big">${X.score} / ${n}</div><div class="hint">${X.miss.length ? "Spelled right on the first try. Practise these again:" : "Every word spelled right on the first try."}</div>${xMissList(X.miss)}</div><button type="button" class="go" data-xm="spell">Another round</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
-  let h = xHead("Spell it", `${X.si + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.si / n)}%"></i></div><div class="q"><div class="qt">Build the Arabic word for</div><div class="qe">${esc(w.m)}</div><div class="hint">${w.k === "n" ? "noun" : "verb"} · ${s.L.length} letters</div><div class="slots" dir="rtl">`;
+  let h = xHead("Spell it", `${X.si + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.si / n)}%"></i></div><div class="q"><div class="qt">Build the Arabic word for</div><div class="qe">${esc(w.m)}</div><div class="hint">${xKind(w)} · ${s.L.length} letters</div><div class="slots" dir="rtl">`;
   for (let i = 0; i < s.L.length; i++) h += `<span class="slot${s.pick[i] !== undefined ? " f" : ""}" lang="ar">${s.pick[i] !== undefined ? esc(s.L[s.pick[i]]) : ""}</span>`;
   h += `</div>`;
   if (s.done) h += `<div class="qa" lang="ar" dir="rtl">${esc(w.a)}</div><div class="fb">${s.wrong ? "The word is shown above." : "Correct"}</div>`;
