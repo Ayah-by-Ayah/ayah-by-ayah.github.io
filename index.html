@@ -217,13 +217,7 @@ nav.tabs button[hidden]{display:none}
 .learn-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .learn-bar select{width:auto;max-width:100%}
 .ayah-sel{width:auto;min-width:64px}
-.exq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.exq .exline{font-size:1.05em;margin:6px 0 12px;text-align:center}
-.exblank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);margin:0 .15em;color:transparent;user-select:none}
-.exgot{color:#1a7f37;font-weight:600}
 mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
-.exn{display:inline-block;font:700 .62em/1 system-ui,sans-serif;background:var(--ink);color:var(--surface);border-radius:50%;min-width:1.5em;padding:.3em .2em;margin:0 .25em;text-align:center;vertical-align:.5em}
-.exlab{margin:10px 0 4px}
 .chip.kw{background:var(--sunk);color:var(--ink);border:1px solid var(--line);cursor:pointer}
 .chip.kwai{border-style:dashed}
 .kwmarks{margin-top:6px}
@@ -233,16 +227,181 @@ mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
 .kwsg{display:flex;flex-direction:column;gap:8px;margin-top:6px;max-height:360px;overflow-y:auto}
 .kwsg .kwgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .kwsg label.chip{cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.extr{margin:0 0 12px;line-height:1.5}
-.exopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.exopts button{font-size:1.25em;padding:10px 6px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
-.exopts button.ok{border-color:#1a7f37;background:#d9f2df;color:#0b3d1a}
-.exopts button.bad{border-color:#c62828;background:#fbdcdc;color:#5c0d0d}
-.exopts button:disabled{cursor:default}
-.exres{margin:12px 0 0;font-weight:600}
-.exres.ok{color:#1a7f37}.exres.bad{color:#c62828}
-.exscore{font-size:2.4em;font-weight:700;margin:6px 0}
-.exlist{list-style:none;padding:0;margin:8px 0}.exlist li{padding:5px 0;border-bottom:1px solid var(--line)}
+#xw .x{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit}
+#xw .modes{display:grid;gap:10px;margin:14px 0}
+#xw .mode{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:14px 16px;font:inherit}
+#xw .mode b{font-size:16px}
+#xw .mode span{color:var(--muted);font-size:13px;margin-top:2px}
+#xw .stats{display:flex;gap:8px;flex-wrap:wrap}
+#xw .stats div{background:var(--xchip);border-radius:10px;padding:8px 12px;font-size:13px}
+#xw .stats b{display:block;font-size:20px}
+#xw .bar2{height:6px;background:var(--line);border-radius:3px;margin:6px 0 16px;overflow:hidden}
+#xw .bar2 i{display:block;height:100%;background:var(--accent);width:0}
+#xw .q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px}
+#xw .qt{font-size:13px;color:var(--muted);margin-bottom:8px}
+#xw .qa{font-family:var(--f-quran);font-size:calc(var(--xar) + 6px);line-height:1.9;direction:rtl;text-align:center;margin:6px 0 4px}
+#xw .qa.ln{font-size:calc(var(--xar) - 2px);text-align:right}
+#xw .qe{text-align:center;font-size:20px;margin:10px 0}
+#xw .hint{color:var(--muted);font-size:14px;text-align:center;margin:4px 0 8px}
+#xw .ch{display:grid;gap:8px;margin-top:12px}
+#xw .ch button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;text-align:left}
+#xw .ch button.xar{font-family:var(--f-quran);font-size:calc(var(--xar) - 4px);direction:rtl;text-align:center;line-height:1.7}
+#xw .fb{margin-top:12px;font-size:14px;color:var(--muted);text-align:center;min-height:20px}
+#xw .go{display:block;width:100%;margin-top:14px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:13px;font:inherit;font-size:16px}
+#xw .go.sec{background:var(--xchip);color:var(--ink)}
+#xw .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#xw .fc{min-height:230px;cursor:pointer;text-align:center}
+#xw .fc .back{font-size:16px;text-align:left}
+#xw .fc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+#xw .fc dt{color:var(--muted)}
+#xw .fc dd{margin:0;font-family:var(--f-quran);font-size:20px;direction:rtl;text-align:right}
+#xw .fc dd.en{font-family:var(--f-ui);font-size:16px;direction:ltr;text-align:left}
+#xw .mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#xw .mt button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 8px;font:inherit;min-height:52px}
+#xw .mt button.xar{font-family:var(--f-quran);font-size:calc(var(--xar) - 4px);line-height:1.7}
+#xw .mt button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+#xw .mt button.ok{background:#d9f0e2;border-color:#2f8f5b;color:#12402a;opacity:.7}
+#xw .mt button.no{background:#f8dcd6;border-color:#c2410c}
+#xw .miss{margin:10px 0;padding:0;list-style:none}
+#xw .miss li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+#xw .miss .xar{font-family:var(--f-quran);font-size:22px;direction:rtl}
+#xw .big{direction:ltr;unicode-bidi:isolate;font-size:44px;text-align:center;margin:8px 0}
+#xw .mode:disabled{opacity:.45}
+#xw .setl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+#xw .setl select{flex:1;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#xw .wtab{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+#xw .wr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+#xw .wr:first-child{border-top:0}
+#xw .wa{font-family:var(--f-quran);font-size:calc(var(--xar) - 4px);line-height:1.7;direction:rtl;text-align:right;order:2}
+#xw .wa small{display:block;font-size:17px;color:var(--muted)}
+#xw .wa small .fl{font-family:var(--f-ui);font-size:12px}
+#xw .wm{font-size:15px;order:1;align-self:center}
+#xw .wm small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#xw .hid{filter:blur(7px);user-select:none}
+#xw .slots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+#xw .slot{width:42px;height:50px;border-bottom:3px solid var(--line);font-family:var(--f-quran);font-size:28px;display:flex;align-items:center;justify-content:center}
+#xw .slot.f{border-color:var(--accent)}
+#xw .tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+#xw .tile{width:52px;height:56px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-family:var(--f-quran);font-size:28px}
+#xw .tile:disabled{opacity:.25}
+#xw .fcw{perspective:1400px;-webkit-perspective:1400px;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+#xw .fcw:focus-visible .fcf,#xw .fcw:focus-visible .fcb{box-shadow:0 0 0 2px var(--accent)}
+#xw .fcin{display:grid;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.25,1)}
+#xw .fcin.flipped{transform:rotateY(180deg)}
+#xw .fcf,#xw .fcb{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+#xw .fcf{display:flex;flex-direction:column;justify-content:center;transform:rotateY(0deg)}
+#xw .fcb{transform:rotateY(180deg)}
+#xw .fcb .qt{text-align:center}
+#xw .fcbt{visibility:hidden;opacity:0;transition:opacity .25s ease .3s}
+#xw .fcbt.on{visibility:visible;opacity:1}
+#xw .fcnew{animation:fcIn .35s ease-out}
+#xw .wint{color:var(--muted);font-size:14px;margin:4px 0 10px}
+#xw .wopt{display:block;margin:12px 0 4px;font-size:15px}
+#xw .wopt span{color:var(--muted);font-size:13px}
+#xw .wselbar{display:flex;gap:8px;margin:12px 0 6px}
+#xw .wsel{display:grid;gap:6px;margin-bottom:70px}
+#xw .wgh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+#xw .wgh .x{padding:5px 10px;font-size:13px}
+#xw .wit{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer}
+#xw .wit.on{border-color:var(--accent)}
+#xw .wit input{margin-top:3px}
+#xw .wn{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.6em}
+#xw .wtx em{color:var(--muted);font-style:normal}
+#xw .wsc2{color:var(--muted);font-size:13px;white-space:nowrap}
+#xw .wstart{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#xw .wstart:disabled{opacity:.55}
+#xw .wpw{padding-bottom:16px}
+#xw .wen{font-size:18px;line-height:1.5;margin:6px 0 8px}
+#xw .wctx{font-size:13px;color:var(--muted);margin:4px 0 8px}
+#xw .wctx .xar{font-family:var(--f-quran);font-size:18px;color:var(--ink)}
+@keyframes fcIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#xw .fcin{transition-duration:.01s}#xw .fcnew{animation:none}#xw .fcbt{transition:none}}
+/* write it in Arabic */
+#xw .wint{color:var(--muted);font-size:14px;margin:4px 0 10px}
+#xw .wta{display:block;width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:var(--f-quran);font-size:calc(var(--xar) - 2px);line-height:1.9;padding:10px 12px;resize:vertical}
+#xw .wta:focus{outline:2px solid var(--accent);outline-offset:1px}
+#xw .wtools{display:flex;gap:8px;align-items:center;margin-top:10px}
+#xw .wtools .go{width:auto;flex:1;margin:0}
+#xw .whint{margin-top:10px;font-size:13px;color:var(--muted)}
+#xw .whint .xar{font-family:var(--f-quran);font-size:22px;color:var(--ink);margin-top:4px}
+#xw .wres{display:flex;align-items:baseline;gap:10px;margin:14px 0 6px;padding:10px 12px;border-radius:12px;background:var(--xchip)}
+#xw .wres b{font-size:24px}
+#xw .wres.ok b{color:#2f9e62}
+#xw .wres.mid b{color:#c98a1a}
+#xw .wres.low b{color:#d4512a}
+#xw .wlab{font-size:12px;color:var(--muted);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
+#xw .wln{font-family:var(--f-quran);font-size:calc(var(--xar) - 2px);line-height:2;direction:rtl;text-align:right}
+#xw .wok{color:#2f9e62}
+#xw .wnr{color:#c98a1a;text-decoration:underline dotted}
+#xw .wbad{color:#d4512a;text-decoration:underline}
+#xw .wmiss{opacity:.85;text-decoration:underline wavy}
+#xw .wext{text-decoration:line-through}
+#xw .wnotes{margin:10px 0 4px;padding-left:18px;font-size:14px;line-height:1.6}
+#xw .wnotes .xar{font-family:var(--f-quran);font-size:19px}
+#xw .wsum{list-style:none;margin:12px 0 0;padding:0}
+#xw .wsum li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+#xw .kbw{max-width:640px;margin:10px auto 0;padding:8px 2px 0;border-top:1px solid var(--line);box-sizing:border-box;font-size:13px}
+#xw .kbw>label{display:block;margin:0 2px 8px}
+#xw .kbh{font-size:13px;margin:0 2px 6px}
+#xw .kbh summary{color:var(--accent);cursor:pointer}
+#xw .kbhb{padding:6px 4px;line-height:1.5}
+#xw .kbhb ul{padding-left:18px;margin:6px 0}
+#xw .kbt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#xw .kbt h4{margin:8px 0 4px;font-size:13px}
+#xw .kbt table{border-collapse:collapse;width:100%}
+#xw .kbt td{padding:2px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+#xw .kbt td.xar{font-family:var(--f-quran);font-size:20px;text-align:center}
+#xw kbd{font-family:var(--f-ui);background:var(--xchip);border-radius:5px;padding:1px 6px;font-size:12px;white-space:nowrap}
+#xw .wpv{font-family:var(--f-quran);font-size:22px;color:var(--muted);min-height:0;margin:4px 2px 0}
+#xw .wpv:empty{display:none}
+#xw .kbt kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--xchip);border-radius:4px;padding:1px 5px}
+#xw .kbn{color:var(--muted);font-size:12px;margin:8px 0 0}
+@media (max-width:520px){#xw .kbt{grid-template-columns:1fr}}
+#xw .wsbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 2px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);margin:8px 0 4px}
+#xw .wsbar b{color:var(--ink)}
+#xw .wsheet{display:grid;gap:14px;margin:10px 0 16px}
+#xw .wsi{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+#xw .wsi.ok{border-left-color:#2f9e62}
+#xw .wsi.mid{border-left-color:#c98a1a}
+#xw .wsi.low{border-left-color:#d4512a}
+#xw .wsh{display:flex;gap:10px;align-items:flex-start}
+#xw .wsh .wn{flex:none;min-width:26px;height:26px;border-radius:13px;background:var(--xchip);display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px}
+#xw .wsh .wen{margin:2px 0 8px;flex:1}
+#xw .wsi .wta{min-height:64px}
+#xw .wsi .wtools{margin-top:8px}
+#xw .wsi .wfb:not(:empty){margin-top:10px}#xw{--xchip:color-mix(in srgb,var(--accent) 10%,var(--surface));--xar:calc(28px * var(--q-scale,1));--xok:#d9f0e2;--xokb:#2f8f5b;--xokt:#12402a;--xno:#f8dcd6;--xnob:#c2410c;--xnot:#5b1d0b;max-width:720px;margin:6px 0 30px}
+:root[data-theme="dark"] #xw{--xok:#173827;--xokb:#3fa96f;--xokt:#cdeedb;--xno:#3d1d14;--xnob:#e0703f;--xnot:#f6d3c6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #xw{--xok:#173827;--xokb:#3fa96f;--xokt:#cdeedb;--xno:#3d1d14;--xnob:#e0703f;--xnot:#f6d3c6}}
+#xw .xh{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+#xw .xh h2{margin:0;font-size:18px;flex:1}
+#xw .xh small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+#xw .xbk{padding:7px 12px;cursor:pointer}
+#xw .x,#xw .mode,#xw .go,#xw .ch button,#xw .mt button,#xw .tile{cursor:pointer}
+#xw .xrl{font-size:15px;margin:4px 0 12px}
+#xw .xtr{font-size:15px;line-height:1.55;margin:8px 0 2px;color:var(--ink)}
+#xw .xtr .muted{color:var(--muted)}
+#xw mark.xmk{background:#FFE066;color:#1a1a1a;border-radius:4px;padding:0 2px}
+#xw .xblank{display:inline-block;min-width:3em;border-bottom:3px solid var(--accent);color:transparent;user-select:none}
+#xw .qa .end,#xw .wln .end{font-family:"Scheherazade New",var(--f-quran);font-size:.85em;color:var(--muted)}
+#xw .xex{font-size:calc(var(--xar) - 4px);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#xw .ch button[data-st="ok"]{background:var(--xok);border-color:var(--xokb);color:var(--xokt)}
+#xw .ch button[data-st="no"]{background:var(--xno);border-color:var(--xnob);color:var(--xnot)}
+#xw .ch button:disabled{opacity:1}
+#xw .mt button.ok{background:var(--xok);border-color:var(--xokb);color:var(--xokt)}
+#xw .mt button.no{background:var(--xno);border-color:var(--xnob)}
+#xw .seg.wl{display:flex;margin:4px 0 10px}
+#xw .seg.wl button{flex:1;padding:8px 6px;font:inherit;font-size:14px}
+#xw .wa{text-align:right}
+#xw .wr .reflink{font-size:12px}
+#xw .wta::placeholder{font-family:var(--f-ui);font-size:15px;direction:ltr}
+#xw .wsbar{top:var(--xtop,56px)}
+#xw .muted{color:var(--muted)}
+#xw .small{font-size:13px}
+#xw .wres.ok b{color:var(--xokb)}
+#xw .mode{transition:border-color .15s}
+#xw .mode:not(:disabled):hover{border-color:var(--accent)}
+@media (min-width:640px){#xw .modes{grid-template-columns:1fr 1fr}}
+#xw span.xar,#xw div.xar{font-family:var(--f-quran)}
 .jumpbar{gap:8px;margin:10px 0 0;position:sticky;top:0;z-index:5;background:var(--bg,#fff);padding:6px 0}
 .tblh{display:flex;align-items:center;gap:8px;scroll-margin-top:56px}
 .vtbl td.refs{white-space:nowrap}
@@ -1213,7 +1372,9 @@ function viewLearn(){
 }
 
 
-/* ---------- Exercise tab: fill-the-blank MCQs per ayah (data: exercise/<s>.json, built by tools/build_exercise.py) ---------- */
+/* ---------- Exercise tab: the Arabic Library memorizing exercises, run on a chosen surah and ayah range.
+   Words: learn/<s>.json (or the reviewed vocab table) rows that occur in the range. Fill the blank: exercise/<s>.json.
+   Write it in Arabic: the ayahs of the range. Progress is kept on this device (localStorage aba.x.*). ---------- */
 const EX_SURAHS = Array.from({length: 114}, (_, i) => i + 1);
 const EXD = {};
 function exData(s){
@@ -1237,100 +1398,802 @@ function exTok(s, a, forceMad){
 }
 const exWord = (ref, m) => { const [s, a, i] = ref.split(":").map(Number); return exTok(s, a, m)[i-1]; };
 const arNum = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-/* Blanks per ayah grow with its length: up to 5 words 1 blank, up to 10 words 2, up to 20 words 3, longer 4 (limited by the sets in the data). */
-function exCount(nw){ return nw <= 5 ? 1 : nw <= 10 ? 2 : nw <= 20 ? 3 : 4; }
-function exStart(){
-  const E = S.ex, d = exData(E.s); if (!d) return;
-  const qs = [];
-  for (let a = E.from; a <= E.to; a++) {
-    const sets = d.ayahs[a]; if (!sets || !sets.length) continue;
-    const en = surahOf(E.s).v[a-1][1], nw = surahOf(E.s).v[a-1][0].split(" ").length;
-    const k = `aba.exlast.${E.s}.${a}`; let last = []; try { last = (localStorage.getItem(k) || "").split(",").filter(Boolean).map(Number); } catch (e) {}
-    const want = Math.min(exCount(nw), sets.length);
-    // random order, sets used last time go to the end so the blanks change each attempt
-    const order = sets.map((_, i) => i).sort(() => Math.random() - 0.5).sort((x, y) => (last.includes(x) ? 1 : 0) - (last.includes(y) ? 1 : 0));
-    const span = i => { const h = en.indexOf(sets[i].hl); return [h, h + sets[i].hl.length]; };
-    const chosen = [];
-    for (const gap of [2, 1]) { // first keep blanks apart (no two neighbouring words), then relax
-      for (const i of order) {
-        if (chosen.length >= want) break;
-        if (chosen.includes(i)) continue;
-        const [h0, h1] = span(i);
-        if (chosen.some(j => { const [g0, g1] = span(j); return h0 < g1 && g0 < h1 || Math.abs(sets[j].w - sets[i].w) < gap; })) continue;
-        chosen.push(i);
-      }
-    }
-    chosen.sort((x, y) => sets[x].w - sets[y].w);
-    try { localStorage.setItem(k, chosen.join(",")); } catch (e) {}
-    const bl = chosen.map(si => {
-      const q = sets[si], opts = q.o.map((r, j) => ({r, ok: j === 0}));
-      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
-      return {w: q.w, hl: q.hl, opts};
-    });
-    qs.push({a, m: !!sets[chosen[0]].m, bl, pk: bl.map(() => null)});
+
+/* --- progress (spaced repetition boxes 0-5, as in the Arabic Library) --- */
+const xLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } };
+const xSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const XB = xLS("aba.x.box", {}), XDUE = xLS("aba.x.due", {}), XBEST = xLS("aba.x.best", {}), XWR = xLS("aba.x.write", {});
+const XO = Object.assign({h: false}, xLS("aba.x.opt", {}));
+const XDAY = 864e5, XINT = [0, XDAY, 2*XDAY, 4*XDAY, 8*XDAY, 16*XDAY];
+function xShuf(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const xBox = w => XB[w.id] || 0;
+function xMark(w, ok){ const b = ok ? Math.min(5, (XB[w.id] || 0) + 1) : 0; XB[w.id] = b; XDUE[w.id] = Date.now() + XINT[b]; xSave("aba.x.box", XB); xSave("aba.x.due", XDUE); }
+function xWeighted(n, arr){
+  const now = Date.now();
+  const pri = w => !(w.id in XB) ? 2 : (XDUE[w.id] || 0) <= now ? (XB[w.id] === 0 ? 0 : 1) : 3 + XB[w.id];
+  return xShuf(arr || X.pool).sort((x, y) => pri(x) - pri(y)).slice(0, n);
+}
+
+/* --- data --- */
+const XLP = {};
+function xLearn(s){
+  if (hasRows(S.vocab[s])) return S.vocab[s];
+  if (LEARN[s] && LEARN[s].doc) return LEARN[s].doc;
+  if (LEARN[s] && LEARN[s].fail) return {ism: [], fil: []};
+  if (!XLP[s]) XLP[s] = fetch(`learn/${s}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => { LEARN[s] = {doc: d}; }).catch(() => { if (!(LEARN[s] && LEARN[s].doc)) LEARN[s] = {fail: true}; })
+    .then(() => { if (!M && S.view === "exercise") render(); });
+  return null;
+}
+const xNB = w => String(w || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "").replace(/[^\u0621-\u064A]/g, "");
+function xItem(r, kind){
+  const m = (S.trLang === "bn" ? bnMean(kind, r) : r.mean) || r.mean || "";
+  if (kind === "n") return {id: "n|" + r.sg, k: "n", a: r.sg, m, p: [r.p1, r.p2].filter(Boolean).join("، "), p1: r.p1 || "", ay: r.ayahs || [], heads: [r.sg, r.p1, r.p2].filter(Boolean)};
+  return {id: "v|" + r.madi, k: "v", a: r.madi, m, d: r.mud || "", sm: r.masdar || "", i: r.amr || "", ay: r.ayahs || [], heads: [r.madi]};
+}
+function xItems(doc, lo, hi){
+  const inR = r => lo === undefined || (r.ayahs || []).some(a => a >= lo && a <= hi);
+  const out = [], seen = new Set();
+  for (const [rows, kind] of [[doc.ism, "n"], [doc.fil, "v"]]) for (const r of rows || []) {
+    if (!inR(r) || !(kind === "n" ? r.sg : r.madi)) continue;
+    const w = xItem(r, kind); if (seen.has(w.id)) continue; seen.add(w.id);
+    if (lo !== undefined) w.ay = w.ay.filter(a => a >= lo && a <= hi);
+    out.push(w);
   }
-  E.qs = qs; E.i = 0; E.phase = qs.length ? "run" : "pick";
+  /* order of first appearance in the range */
+  return lo === undefined ? out : out.sort((x, y) => (x.ay[0] || 0) - (y.ay[0] || 0));
 }
-const exDone = q => q.pk.every(x => x !== null);
-const exRight = q => q.pk.filter((p, b) => p !== null && q.bl[b].opts[p].ok).length;
-const exScore = E => E.qs.reduce((n, q) => n + exRight(q), 0);
-const exTotal = E => E.qs.reduce((n, q) => n + q.bl.length, 0);
-const exBadge = (q, b) => q.bl.length > 1 ? `<sup class="exn">${b + 1}</sup>` : "";
-function exLine(s, q){
-  const t = exTok(s, q.a, q.m);
-  return t.map((w, i) => {
-    const b = q.bl.findIndex(x => x.w === i + 1);
-    if (b < 0) return esc(w);
-    const got = q.pk[b] !== null;
-    return `${exBadge(q, b)}${got ? `<span class="exgot">${esc(w)}</span>` : `<span class="exblank">${esc(w)}</span>`}`;
-  }).join(" ") + ` ﴿${arNum(q.a)}﴾`;
+/* distractor pool: the whole surah, and neighbouring surahs for short ones */
+function xDPool(){
+  if (X.dp && X.dpn === X.dpWant.filter(t => xLearn(t)).length) return X.dp;
+  const map = new Map();
+  for (const t of X.dpWant) { const d = xLearn(t); if (d) for (const w of xItems(d)) if (!map.has(w.id)) map.set(w.id, w); }
+  for (const w of X.all) map.set(w.id, w);
+  X.dpn = X.dpWant.filter(t => xLearn(t)).length;
+  return (X.dp = [...map.values()]);
 }
-function exTrans(s, q){
-  const en = surahOf(s).v[q.a-1][1];
-  const hs = q.bl.map((x, b) => ({b, k: en.indexOf(x.hl), hl: x.hl})).filter(x => x.k >= 0).sort((x, y) => x.k - y.k);
-  let out = "", pos = 0;
-  for (const h of hs) { out += esc(en.slice(pos, h.k)) + `<mark class="hl">${esc(h.hl)}</mark>${exBadge(q, h.b)}`; pos = h.k + h.hl.length; }
-  return out + esc(en.slice(pos));
+/* where each word stands in the ayahs of the range (grammar/<s>.json lemmas), for the example ayah and its highlight */
+function xLev1(a, b){ if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; }
+function xLink(){
+  const g = X.gram; if (!g || X.linked) return; X.linked = true;
+  for (const w of X.all) {
+    const hb = w.heads.flatMap(h => h.split("،")).map(xNB).filter(Boolean);
+    w.ex = w.ay.map(a => {
+      const words = g[a-1] || []; let fuzzy = -1;
+      for (let i = 0; i < words.length; i++) for (const seg of words[i][2] || []) {
+        const tag = seg[2] || "", m = tag.match(/LEM:([^|]+)/);
+        if (!m || /PREF|SUFF/.test(tag)) continue;
+        const lb = xNB(m[1]);
+        if (hb.includes(lb)) return {a, i};
+        if (fuzzy < 0 && hb.some(h => h.length >= 3 && xLev1(lb, h))) fuzzy = i;
+      }
+      return {a, i: fuzzy};
+    });
+  }
+}
+/* an ayah in the reader's script; word i (0-based) highlighted or blanked */
+function xAyahHTML(s, a, i, blank, mad){
+  const t = exTok(s, a, mad), ok = surahOf(s).v[a-1][0].split(" ").length === t.length || mad;
+  return t.map((w, k) => k === i && ok ? (blank ? `<span class="xblank">${esc(w)}</span>` : `<mark class="xmk">${esc(w)}</mark>`) : esc(w)).join(" ") + ` <span class="end">﴿${arNum(a)}﴾</span>`;
+}
+const xTr = (s, a) => trText(s, a);
+function xTrHTML(s, a, hl){
+  const en = xTr(s, a), k = hl ? en.indexOf(hl) : -1;
+  return k < 0 ? esc(en) : esc(en.slice(0, k)) + `<mark class="hl">${esc(hl)}</mark>` + esc(en.slice(k + hl.length));
+}
+
+/* --- range state and the exercise set --- */
+let X = null;
+const XSET = 20;
+function xSetsOf(arr){ if (arr.length <= 30) return [arr]; const out = []; for (let i = 0; i < arr.length; i += XSET) out.push(arr.slice(i, i + XSET)); const l = out[out.length-1]; if (out.length > 1 && l.length < 8) { out.pop(); out[out.length-1] = out[out.length-1].concat(l); } return out; }
+const xRangeKey = E => `${E.s}:${E.from}-${E.to}`;
+const xRangeLabel = () => `${esc(surahOf(X.s).tl)} ${X.s}:${X.lo === X.hi ? X.lo : X.lo + "–" + X.hi}`;
+function xEnsure(){
+  const E = S.ex, k = xRangeKey(E);
+  if (X && X.key === k && X.trLang === S.trLang) return true;
+  const doc = xLearn(E.s); if (!doc) return false;
+  const all = xItems(doc, E.from, E.to), whole = xItems(doc);
+  const want = [];
+  if (whole.length < 24) for (const t of [E.s + 1, E.s - 1, E.s + 2, E.s - 2, E.s + 3, E.s - 3]) if (t >= 1 && t <= 114) want.push(t);
+  X = {key: k, trLang: S.trLang, s: E.s, lo: E.from, hi: E.to, all, sets: xSetsOf(all), set: 0, dpWant: want, view: "home", gram: null, linked: false};
+  X.set = Math.max(0, X.sets.findIndex(st => st.some(w => xBox(w) < 3)));
+  X.pool = X.sets[X.set] || all;
+  for (const w of all) w.ex = w.ay.map(a => ({a, i: -1}));
+  loadGrammar(E.s).then(g => { if (X && X.s === E.s) { X.gram = g; xLink(); if (S.view === "exercise" && !M && (X.view === "cards" || X.view === "quiz")) xDraw(true); } }).catch(() => {});
+  return true;
+}
+function xStats(arr){
+  let kn = 0, lr = 0, du = 0; const now = Date.now();
+  for (const w of arr) { if (!(w.id in XB)) continue; if (XB[w.id] >= 3) kn++; else lr++; if ((XDUE[w.id] || 0) <= now) du++; }
+  return {n: arr.length, known: kn, learn: lr, due: du};
+}
+const xHasForms = w => w.k === "n" ? !!(w.p1 && w.p1 !== "—") : !!((w.d && w.d !== "—") || (w.sm && w.sm !== "—") || (w.i && w.i !== "—"));
+const xLetters = a => Array.from(String(a).replace(/[\u064B-\u065F\u0670\u0640\u06E1\u06E2\u06ED]/g, "").replace(/\s+/g, ""));
+const xSpellable = w => !/[\s،,]/.test(w.a) && xLetters(w.a).length >= 2 && xLetters(w.a).length <= 10;
+function xFillSets(){
+  const d = exData(X.s); if (!d) return [];
+  const out = [];
+  for (let a = X.lo; a <= X.hi; a++) for (const q of d.ayahs[a] || []) out.push({a, q});
+  return out;
+}
+function xHead(t, sub){ return `<div class="xh"><button type="button" class="x xbk" data-xgo="home">‹ Back</button><h2>${t}${sub ? `<small>${sub}</small>` : ""}</h2></div>`; }
+function xHome(){
+  const all = X.all, act = X.pool, st = xStats(all), best = XBEST[X.key];
+  const U = xUnits(), wdn = U.filter(u => (XWR[u.key] || 0) >= 90).length;
+  const fill = xFillSets(), fd = exData(X.s), ffail = EXD[X.s] && EXD[X.s].fail;
+  const nForm = act.filter(xHasForms).length, nSpell = act.filter(xSpellable).length;
+  const md = (m, t, d, ok) => `<button type="button" class="mode" data-xm="${m}"${ok === false ? " disabled" : ""}><b>${t}</b><span>${d}</span></button>`;
+  let h = `<div class="xrl">Exercises for <b>${xRangeLabel()}</b> · ${X.hi - X.lo + 1} ayah${X.hi > X.lo ? "s" : ""}</div>`;
+  if (!all.length) h += `<p class="muted">The word tables have no nouns or verbs for these ayahs, so only the writing exercise is offered. Choose more ayahs for the word exercises.</p>`;
+  else {
+    h += `<div class="stats"><div><b>${st.n}</b>words</div><div><b>${st.n - st.known - st.learn}</b>new</div><div><b>${st.learn}</b>learning</div><div><b>${st.known}</b>known</div>${best !== undefined ? `<div><b>${best}%</b>best test</div>` : ""}</div>`;
+    if (X.sets.length > 1) {
+      h += `<label class="setl">Word set <select id="x-set">${X.sets.map((x, i) => { const a = i * XSET + 1, kn = x.filter(w => xBox(w) >= 3).length; return `<option value="${i}"${i === X.set ? " selected" : ""}>Set ${i + 1} · words ${a}–${a + x.length - 1}${kn === x.length ? " ✓" : ""}</option>`; }).join("")}<option value="-1"${X.set < 0 ? " selected" : ""}>All ${all.length} words</option></select></label>`;
+    }
+  }
+  const few = act.length < 2;
+  h += `<div class="modes">` +
+    (all.length ? md("list", "1 · Word list", `Every noun and verb of ${X.sets.length > 1 && X.set >= 0 ? "this set" : "these ayahs"} with its meaning and forms. Hide one side to test yourself.`) +
+    md("cards", "2 · Flashcards", "See the word, recall it, flip, and mark “Got it” or “Again”. Missed words come back sooner. The back shows the word in its ayah.") +
+    md("mean", "3 · Meaning quiz", "10 questions: Arabic to English and English to Arabic.", !few) +
+    md("match", "4 · Match", "Pair 6 Arabic words with their meanings.", act.length >= 3) : "") +
+    md("fill", "5 · Fill the blank", fd ? `Complete the ayahs of the range: one word is missing and its meaning is highlighted in the translation.${fill.length ? "" : " No questions for these ayahs yet."}` : ffail ? "Questions for this surah didn't load." : "Loading the questions…", fill.length > 0) +
+    (all.length ? md("forms", "6 · Plurals and verb forms", "Plural of each noun; muḍāriʿ, maṣdar and amr of each verb.", nForm >= 4) +
+    md("spell", "7 · Spell it", "Read the meaning, then build the Arabic word from its letters.", nSpell >= 3) +
+    md("test", "8 · Range test", "15 mixed questions on these ayahs. Your best score is saved for this range.", !few) : "") +
+    md("write", "9 · Write it in Arabic", `Read the translation of each ayah and type the Arabic on a phonetic keyboard. ${U.length} ${U.length === 1 ? "part" : "parts"}${wdn ? `, ${wdn} written well` : ""}.`, U.length > 0) +
+    `</div><p class="small muted">Progress is saved on this device. Word tables and fill-the-blank questions are generated drafts and may need correction.</p>`;
+  return h;
+}
+
+/* --- quizzes --- */
+function xDistract(w, get, n, kindOnly){
+  const seen = new Set([get(w)]), out = [];
+  for (const x of xShuf(xDPool())) {
+    if (out.length >= n) break;
+    if (x.id === w.id || (kindOnly && x.k !== w.k)) continue;
+    const v = get(x); if (!v || v === "—" || seen.has(v)) continue; seen.add(v); out.push(v);
+  }
+  return out.length >= n ? out : null;
+}
+function xClozeQ(it){
+  const q = it.q, opts = q.o.map(r => exWord(r, q.m)), ans = opts[0];
+  if (!ans || new Set(opts).size < opts.length) return null;
+  return {t: "cloze", title: "Fill in the blank", s: X.s, a: it.a, wi: q.w - 1, m: !!q.m, hl: q.hl, ch: xShuf(opts), ans, arc: true};
+}
+function xMkQ(w, types){
+  types = types || ["ar2en", "en2ar", "plural", "verb"];
+  const can = t => types.includes(t), opts = [];
+  if (can("ar2en")) opts.push("ar2en"); if (can("en2ar")) opts.push("en2ar");
+  if (can("plural") && w.k === "n" && w.p1 && w.p1 !== "—") opts.push("plural");
+  if (can("verb") && w.k === "v" && xHasForms(w)) opts.push("verb", "verb");
+  if (!opts.length) opts.push("ar2en");
+  const t = opts[Math.floor(Math.random() * opts.length)];
+  let q = null, d;
+  if (t === "ar2en") { d = xDistract(w, x => x.m, 3, true); if (d) q = {t, title: "What does this word mean?", ar: w.a, ch: d.concat([w.m]), ans: w.m, arc: false}; }
+  else if (t === "en2ar") { d = xDistract(w, x => x.a, 3, true); if (d) q = {t, title: "Which Arabic word means…", en: w.m, ch: d.concat([w.a]), ans: w.a, arc: true}; }
+  else if (t === "plural") { d = xDistract(w, x => x.k === "n" ? x.p1 : "", 3, true); if (d) q = {t, title: "Plural of this noun?", ar: w.a, sub: w.m, ch: d.concat([w.p1]), ans: w.p1, arc: true}; }
+  else if (t === "verb") {
+    const f = [["d", "Muḍāriʿ (present)"], ["sm", "Maṣdar (verbal noun)"], ["i", "Amr (command)"]].filter(z => w[z[0]] && w[z[0]] !== "—");
+    const z = f[Math.floor(Math.random() * f.length)];
+    d = xDistract(w, x => x.k === "v" && x[z[0]] && x[z[0]] !== "—" ? x[z[0]] : "", 3, true);
+    if (d) q = {t, title: z[1] + " of this verb?", ar: w.a, sub: w.m, ch: d.concat([w[z[0]]]), ans: w[z[0]], arc: true};
+  }
+  if (!q) { d = xDistract(w, x => x.m, 3, true) || xDistract(w, x => x.m, 3, false) || []; q = {t: "ar2en", title: "What does this word mean?", ar: w.a, ch: d.concat([w.m]), ans: w.m, arc: false}; }
+  q.w = w; q.ch = xShuf(q.ch); return q;
+}
+const XQM = {mean: ["Meaning quiz", ["ar2en", "en2ar"], 10], forms: ["Plurals and verb forms", ["plural", "verb"], 10], fill: ["Fill the blank", null, 10], test: ["Range test", null, 15]};
+function xFillQs(n){
+  const sets = xFillSets(); if (!sets.length) return [];
+  /* go round the ayahs so every ayah of the range is asked before one comes back */
+  const by = {}; for (const it of xShuf(sets)) (by[it.a] = by[it.a] || []).push(it);
+  const ays = xShuf(Object.keys(by)), out = [];
+  for (let round = 0; out.length < n && round < 8; round++) for (const a of ays) { if (out.length >= n) break; const it = by[a][round]; if (it) { const q = xClozeQ(it); if (q) out.push(q); } }
+  return out;
+}
+function xStartQuiz(m){
+  const cfg = XQM[m]; let qs;
+  if (m === "fill") qs = xFillQs(10);
+  else if (m === "test") {
+    const cl = xFillQs(Math.min(5, Math.max(2, Math.round(X.pool.length / 4))));
+    qs = xShuf(cl.concat(xWeighted(15 - cl.length).map(w => xMkQ(w))));
+  } else {
+    let arr = X.pool; if (m === "forms") arr = arr.filter(xHasForms);
+    qs = xWeighted(cfg[2], arr).map(w => xMkQ(w, cfg[1]));
+  }
+  X.view = "quiz"; X.mode = m; X.qs = qs; X.i = 0; X.score = 0; X.miss = []; X.fmiss = [];
+}
+function xQuiz(){
+  const q = X.qs[X.i], n = X.qs.length, done = q.pick !== undefined;
+  let h = xHead(XQM[X.mode][0], `${X.i + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.i / n)}%"></i></div><div class="q"><div class="qt">${esc(q.title)}${q.t === "cloze" ? ` · ayah ${q.s}:${q.a}` : ""}</div>`;
+  if (q.t === "cloze") h += `<div class="qa ln" lang="ar" dir="rtl">${xAyahHTML(q.s, q.a, q.wi, !done, q.m)}</div><div class="xtr" ${trAttrs()}>${xTrHTML(q.s, q.a, q.hl)}</div>`;
+  if (q.ar) h += `<div class="qa" lang="ar" dir="rtl">${esc(q.ar)}</div>`;
+  if (q.sub) h += `<div class="hint">${esc(q.sub)}</div>`;
+  if (q.en) h += `<div class="qe">${esc(q.en)}</div>`;
+  h += `<div class="ch">` + q.ch.map((c, k) => `<button type="button" data-xa="${k}"${q.arc ? ` class="xar" lang="ar"` : ""}${done ? " disabled" : ""}${done ? ` data-st="${c === q.ans ? "ok" : k === q.pick ? "no" : ""}"` : ""}>${esc(c)}</button>`).join("") + `</div>`;
+  if (done) {
+    const ok = q.ch[q.pick] === q.ans;
+    h += `<div class="fb">${ok ? "Correct" : `Correct answer: <span class="xar" lang="ar">${esc(q.ans)}</span>${q.w && q.t !== "ar2en" && q.t !== "en2ar" ? " · " + esc(q.w.m) : ""}`}</div>`;
+  }
+  h += `</div>${done ? `<button type="button" class="go" data-xnext>${X.i === n - 1 ? "Finish" : "Next"}</button>` : ""}`;
+  return h;
+}
+function xAnswer(k){
+  const q = X.qs[X.i]; if (q.pick !== undefined) return; q.pick = k;
+  const ok = q.ch[k] === q.ans;
+  if (q.w) xMark(q.w, ok);
+  if (ok) X.score++; else if (q.w) X.miss.push(q.w); else X.fmiss.push(q);
+}
+function xMissList(miss, fmiss){
+  let h = "";
+  if (miss.length) h += `<ul class="miss">${miss.map(w => `<li><span class="xar" lang="ar">${esc(w.a)}</span><span>${esc(w.m)}</span></li>`).join("")}</ul>`;
+  if (fmiss && fmiss.length) h += `<ul class="miss">${fmiss.map(q => `<li><span class="xar" lang="ar">${esc(q.ans)}</span><button type="button" class="reflink" data-go="${q.s}:${q.a}">Ayah ${q.s}:${q.a}</button></li>`).join("")}</ul>`;
+  return h;
+}
+function xQuizEnd(){
+  const n = X.qs.length, pc = Math.round(100 * X.score / n);
+  let extra = "";
+  if (X.mode === "test") {
+    const nb = XBEST[X.key] === undefined || pc > XBEST[X.key]; if (nb) { XBEST[X.key] = pc; xSave("aba.x.best", XBEST); }
+    extra = `<div class="hint">${nb ? "New best score for this range." : "Best score: " + XBEST[X.key] + "%"}${pc >= 80 ? " Passed." : " Aim for 80% to pass."}</div>`;
+  }
+  const miss = X.miss.length || X.fmiss.length;
+  return xHead(XQM[X.mode][0] + " finished", "") + `<div class="q"><div class="big">${X.score} / ${n}</div>${extra}<div class="hint">${miss ? "To look at again:" : "Every answer was right. Well done."}</div>${xMissList(X.miss, X.fmiss)}</div><button type="button" class="go" data-xm="${X.mode}">Try again</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+}
+
+/* --- word list --- */
+function xFormsOf(w){
+  if (w.k === "n") return w.p ? `<span class="fl">pl.</span> ${esc(w.p)}` : "";
+  return [w.d, w.sm, w.i].filter(x => x && x !== "—").map(esc).join(" · ");
+}
+function xList(){
+  const hd = X.hide || "none";
+  let h = xHead("Word list", `${X.pool.length} words`) + `<div class="seg wl" role="group">` + [["none", "Show all"], ["m", "Hide meanings"], ["a", "Hide Arabic"]].map(o => `<button type="button" data-xwl="${o[0]}" aria-pressed="${hd === o[0]}">${o[1]}</button>`).join("") + `</div>`;
+  if (hd !== "none") h += `<div class="hint" style="text-align:left">Say the hidden side to yourself, then tap the row to check.</div>`;
+  h += `<div class="wtab">` + X.pool.map((w, i) => {
+    const r = X.rv && X.rv[i], bk = xBox(w) >= 3;
+    return `<div class="wr" data-xwr="${i}"><div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${w.k === "n" ? "noun" : "verb"}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
+  }).join("") + `</div><button type="button" class="go" data-xm="cards">Practise these with flashcards</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+  return h;
+}
+
+/* --- match --- */
+function xStartMatch(){
+  let ws = xShuf(xWeighted(12)).slice(0, 6); const seen = new Set();
+  ws = ws.filter(w => { if (seen.has(w.m)) return false; seen.add(w.m); return true; });
+  X.view = "match"; X.mw = ws; X.mL = xShuf(ws.map((w, i) => i)); X.mR = xShuf(ws.map((w, i) => i)); X.ms = null; X.mdone = {}; X.mbad = {}; X.mfb = "";
+}
+function xMatch(){
+  if (Object.keys(X.mdone).length === X.mw.length) {
+    const miss = X.mw.filter((w, k) => X.mbad[k]);
+    return xHead("Match finished", "") + `<div class="q"><div class="big">${X.mw.length - miss.length} / ${X.mw.length}</div><div class="hint">${miss.length ? "Matched on the first try. Missed:" : "All matched on the first try."}</div>${xMissList(miss)}</div><button type="button" class="go" data-xm="match">Another round</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+  }
+  let h = xHead("Match", "Tap an Arabic word, then its meaning") + `<div class="mt">`;
+  for (let r = 0; r < X.mw.length; r++) {
+    const a = X.mL[r], b = X.mR[r];
+    h += `<button type="button" class="xar${X.mdone[a] ? " ok" : ""}${X.ms === a ? " sel" : ""}" lang="ar" data-xml="${a}">${esc(X.mw[a].a)}</button>`;
+    h += `<button type="button" class="${X.mdone[b] ? "ok" : ""}" data-xmr="${b}">${esc(X.mw[b].m)}</button>`;
+  }
+  return h + `</div><div class="fb">${esc(X.mfb)}</div>`;
+}
+function xMatchTap(side, i){
+  X.mfb = "";
+  if (X.mdone[i]) return;
+  if (side === "l") { X.ms = i; return; }
+  if (X.ms === null) { X.mfb = "Tap an Arabic word first"; return; }
+  const a = X.ms; X.ms = null;
+  if (a === i) { X.mdone[a] = 1; if (!X.mbad[a]) xMark(X.mw[a], true); }
+  else { if (!X.mbad[a]) xMark(X.mw[a], false); X.mbad[a] = 1; X.mfb = "Not that one, try again"; }
+}
+
+/* --- flashcards --- */
+function xStartCards(n){ X.view = "cards"; X.deck = xWeighted(n || 15); X.ci = 0; X.flip = false; X.know = 0; X.fresh = false; }
+function xCard(){
+  const n = X.deck.length;
+  if (!n) return xHead("Flashcards", "") + `<div class="q"><div class="hint">No words for these ayahs.</div></div>`;
+  if (X.ci >= n) return xHead("Flashcards finished", "") + `<div class="q"><div class="big">${X.know} / ${n}</div><div class="hint">marked “Got it”. The others will come back sooner.</div></div><button type="button" class="go" data-xm="cards">Another set</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+  const w = X.deck[X.ci];
+  let h = xHead("Flashcards", `${X.ci + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.ci / n)}%"></i></div>`;
+  h += `<div class="fcw${X.fresh ? " fcnew" : ""}" data-xflip role="button" tabindex="0" aria-label="Flashcard, tap to turn over"><div class="fcin${X.flip ? " flipped" : ""}">`;
+  h += `<div class="q fc fcf" aria-hidden="${X.flip}"><div class="qt">Recall the meaning, then tap to flip</div><div class="qa" lang="ar" dir="rtl">${esc(w.a)}</div></div>`;
+  h += `<div class="q fc fcb" aria-hidden="${!X.flip}"><div class="qt">Tap the card to turn it back</div><div class="qa" lang="ar" dir="rtl">${esc(w.a)}</div><div class="back"><dl><dt>Meaning</dt><dd class="en">${esc(w.m)}</dd>`;
+  if (w.k === "n" && w.p) h += `<dt>Plural</dt><dd lang="ar">${esc(w.p)}</dd>`;
+  if (w.k === "v") { if (w.d) h += `<dt>Muḍāriʿ</dt><dd lang="ar">${esc(w.d)}</dd>`; if (w.sm) h += `<dt>Maṣdar</dt><dd lang="ar">${esc(w.sm)}</dd>`; if (w.i) h += `<dt>Amr</dt><dd lang="ar">${esc(w.i)}</dd>`; }
+  h += `</dl>`;
+  const ex = (w.ex || []).find(e => e.i >= 0) || (w.ex || [])[0];
+  if (ex) h += `<div class="qa ln xex" lang="ar" dir="rtl">${xAyahHTML(X.s, ex.a, ex.i, false)}</div><div class="xtr" ${trAttrs()}>${esc(xTr(X.s, ex.a))} <span class="muted">(${X.s}:${ex.a})</span></div>`;
+  h += `</div></div></div></div>`;
+  h += `<div class="two fcbt${X.flip ? " on" : ""}"><button type="button" class="go sec" data-xk="0"${X.flip ? "" : ` tabindex="-1"`}>Again</button><button type="button" class="go" data-xk="1"${X.flip ? "" : ` tabindex="-1"`}>Got it</button></div>`;
+  return h;
+}
+function xTurn(){
+  const r = xEl(), fi = r && r.querySelector(".fcin");
+  X.flip = !X.flip; X.fresh = false;
+  if (!fi) return xDraw(true);
+  fi.classList.toggle("flipped", X.flip);
+  const f = r.querySelector(".fcf"), b = r.querySelector(".fcb");
+  if (f) f.setAttribute("aria-hidden", X.flip ? "true" : "false"); if (b) b.setAttribute("aria-hidden", X.flip ? "false" : "true");
+  const bt = r.querySelector(".fcbt");
+  if (bt) { bt.classList.toggle("on", X.flip); bt.querySelectorAll("button").forEach(x => { if (X.flip) x.removeAttribute("tabindex"); else x.setAttribute("tabindex", "-1"); }); }
+}
+
+/* --- spell it --- */
+function xStartSpell(){ X.view = "spell"; X.sp = xWeighted(40, X.pool.filter(xSpellable)).slice(0, 8); X.si = 0; X.score = 0; X.miss = []; xSpellNew(); }
+function xSpellNew(){
+  const w = X.sp[X.si], L = xLetters(w.a), id = L.map((x, i) => i); let t, g = 0;
+  do { t = xShuf(id); g++; } while (g < 12 && t.map(i => L[i]).join("") === L.join(""));
+  X.sw = {w, L, tiles: t, used: {}, pick: [], done: false, wrong: false, fb: ""};
+}
+function xSpell(){
+  const s = X.sw, w = s.w, n = X.sp.length;
+  if (X.si >= n) return xHead("Spell it finished", "") + `<div class="q"><div class="big">${X.score} / ${n}</div><div class="hint">${X.miss.length ? "Spelled right on the first try. Practise these again:" : "Every word spelled right on the first try."}</div>${xMissList(X.miss)}</div><button type="button" class="go" data-xm="spell">Another round</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+  let h = xHead("Spell it", `${X.si + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.si / n)}%"></i></div><div class="q"><div class="qt">Build the Arabic word for</div><div class="qe">${esc(w.m)}</div><div class="hint">${w.k === "n" ? "noun" : "verb"} · ${s.L.length} letters</div><div class="slots" dir="rtl">`;
+  for (let i = 0; i < s.L.length; i++) h += `<span class="slot${s.pick[i] !== undefined ? " f" : ""}" lang="ar">${s.pick[i] !== undefined ? esc(s.L[s.pick[i]]) : ""}</span>`;
+  h += `</div>`;
+  if (s.done) h += `<div class="qa" lang="ar" dir="rtl">${esc(w.a)}</div><div class="fb">${s.wrong ? "The word is shown above." : "Correct"}</div>`;
+  else h += `<div class="tiles" dir="rtl">${s.tiles.map(ix => `<button type="button" class="tile" lang="ar" data-xtl="${ix}"${s.used[ix] ? " disabled" : ""}>${esc(s.L[ix])}</button>`).join("")}</div><div class="two"><button type="button" class="go sec" data-xsundo>Undo</button><button type="button" class="go sec" data-xsshow>Show answer</button></div><div class="fb">${esc(s.fb)}</div>`;
+  return h + `</div>${s.done ? `<button type="button" class="go" data-xsnext>${X.si === n - 1 ? "Finish" : "Next"}</button>` : ""}`;
+}
+function xSpellTap(ix){
+  const s = X.sw; if (s.done || s.used[ix]) return; s.used[ix] = 1; s.pick.push(ix); s.fb = "";
+  if (s.pick.length === s.L.length) {
+    if (s.pick.map(i => s.L[i]).join("") === s.L.join("")) { s.done = true; if (!s.wrong) { xMark(s.w, true); X.score++; } }
+    else { s.fb = "Not quite. Tap Undo and try again."; if (!s.wrong) { s.wrong = true; xMark(s.w, false); X.miss.push(s.w); } }
+  }
+}
+
+/* ===== write it in Arabic ===== */
+const XWMARK = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+function wBase(w){ return String(w).replace(/\u0640/g, "").replace(/\u0671/g, "\u0627").replace(XWMARK, "").replace(/[^\u0621-\u063A\u0641-\u064A]/g, ""); }
+function wLoose(b){ return b.replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A").replace(/\u0621/g, "").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A"); }
+const wHas = w => /[\u0621-\u064A\u0671]/.test(w);
+/* The Qur'an text is in Uthmani spelling; learners type standard spelling. Each word gets the spellings that count as right:
+   dagger alif dropped or written as alif (and وٰ as ا), small wāw/yā dropped or written, silent letters kept or dropped, ءا as آ, hamza seats. */
+const XU_DROP = /[\u0653\u06E2\u06ED\u06E4\u06E8\u065C\u06EC\u06D6-\u06DC\u06DE\u06E9\u2009\u200b-\u200f]/g;
+function xVariants(tok){ return [...new Set(xVar1(tok, false).concat(xVar1(tok, true)))]; }
+function xVar1(tok, keepY){
+  let s = String(tok).replace(/\u0623\u0653/g, "\uE002").replace(XU_DROP, "").replace(/\u0671/g, "\u0627");
+  s = s.replace(/\u0652/g, "\uE001").replace(/\u06DF|\u06E0/g, "\uE001").replace(/\u06E1/g, "\u0652").replace(/\u0657/g, "\u064B").replace(/\u065E/g, "\u064C").replace(/\u0656/g, "\u064D");
+  const ch = Array.from(s), parts = [];   /* parts: strings, or arrays of options */
+  const isL = c => /[\u0621-\u064A]/.test(c), isM = c => /[\u064B-\u0652]/.test(c);
+  for (let i = 0; i < ch.length; i++) {
+    const c = ch[i];
+    if (c === "\u0640") {   /* tatweel: hamza on it takes a seat; otherwise it is only a stretch */
+      let j = i + 1, mk = ""; while (j < ch.length && isM(ch[j])) mk += ch[j++];
+      if (ch[j] === "\u0670" && ch[j + 1] === "\u0654") { parts.push(["\u0622", "\u0621" + mk + "\u0627", "\u0623" + mk + "\u0627"]); i = j + 1; continue; }
+      if (ch[j] === "\u0654") {
+        let k = j + 1, mk2 = ""; while (k < ch.length && isM(ch[k])) mk2 += ch[k++];
+        const m = mk + mk2, opts = ["\u0623" + m, "\u0624" + m, "\u0626" + m, "\u0621" + m];
+        if (ch[k] === "\u0627") { parts.push(["\u0622", "\u0623" + m + "\u0627", "\u0621" + m + "\u0627"]); i = k; }
+        else { parts.push(opts); i = k - 1; }
+        continue;
+      }
+      continue;
+    }
+    if (c === "\u0654" || c === "\u0655") {   /* hamza written above/below a letter: يِٕ, ؤ */
+      const prev = parts.length && typeof parts[parts.length - 1] === "string" ? parts.pop() : "";
+      const base = prev.replace(/[\u064B-\u0652]/g, ""), mk = prev.slice(base.length);
+      parts.push(["\u0626" + mk, "\u0621" + mk, "\u0623" + mk, prev]); continue;
+    }
+    if (c === "\u0670") {   /* dagger alif */
+      const prev = parts.length ? parts[parts.length - 1] : "";
+      const pl = typeof prev === "string" ? prev.replace(/[\u064B-\u0652]/g, "") : "";
+      if (pl === "\u0648") { const mk = prev.slice(1); parts[parts.length - 1] = [prev, prev + "\u0627", "\u0627" + mk]; }
+      else if (pl === "\u0649") { const mk = prev.slice(1); parts[parts.length - 1] = [prev, "\u0627" + mk, "\u064A" + mk]; }
+      else if (pl === "\u064A") parts[parts.length - 1] = [prev, prev + "\u0627"];
+      else parts.push(["", "\u0627"]);
+      continue;
+    }
+    if (c === "\uE002") { parts.push(["\u0622", "\u0623"]); continue; }
+    if (c === "\u06E5") { parts.push(["", "\u0648"]); continue; }
+    if (c === "\u06E6" || c === "\u06E7") { parts.push(["", "\u064A"]); continue; }
+    if (c === "\uE001") { const prev = parts.length ? parts[parts.length - 1] : ""; if (typeof prev === "string" && prev) parts[parts.length - 1] = [prev, ""]; continue; }
+    if (isL(c)) {
+      let l = c;
+      if (c === "\u0649" && !keepY && ch.slice(i + 1).some(isL)) l = "\u064A";   /* ى inside a word is ي */
+      if (c === "\u0621" && ch[i + 1] === "\u064E" && ch[i + 2] === "\u0627") { parts.push(["\u0622", "\u0621\u064E\u0627", "\u0623\u064E\u0627"]); i += 2; continue; }
+      parts.push(l); continue;
+    }
+    if (isM(c)) { if (parts.length && typeof parts[parts.length - 1] === "string") parts[parts.length - 1] += c; else if (parts.length) { const p = parts[parts.length - 1]; parts[parts.length - 1] = p.map(o => o ? o + c : o); } continue; }
+  }
+  let out = [""];
+  for (const p of parts) {
+    if (typeof p === "string") { out = out.map(o => o + p); continue; }
+    const nx = []; for (const o of out) for (const q of p) { if (nx.length < 64) nx.push(o + q); }
+    out = nx;
+  }
+  return out;
+}
+function xExpTok(raw, disp){
+  const vr = xVariants(raw), bs = vr.map(wBase);
+  return {raw: disp || raw, vr, bs, b: bs.find(Boolean) || "", lb: bs.map(wLoose)};
+}
+/* units: ayahs of the range; long ones (over 35 words) split at their pause marks */
+function xUnits(){
+  if (X.units) return X.units;
+  const out = [];
+  for (let a = X.lo; a <= X.hi; a++) {
+    const ws = surahOf(X.s).v[a-1][0].split(" "), parts = [];
+    const cnt = (i0, i1) => ws.slice(i0, i1).filter(wHas).length;
+    if (cnt(0, ws.length) <= 35) parts.push([0, ws.length]);
+    else {
+      let st = 0;
+      for (let i = 0; i < ws.length; i++) {
+        const n = cnt(st, i + 1), strong = /[\u06D6-\u06DA]/.test(ws[i]);
+        if ((strong && n >= 14) || n >= 30) { parts.push([st, i + 1]); st = i + 1; }
+      }
+      if (st < ws.length) { if (parts.length && cnt(st, ws.length) < 5) parts[parts.length - 1][1] = ws.length; else parts.push([st, ws.length]); }
+    }
+    parts.forEach(([w0, w1], k) => out.push({a, k, n: parts.length, w0, w1, nw: cnt(w0, w1), key: `${X.s}:${a}:${k}${parts.length > 1 ? "/" + parts.length : ""}`}));
+  }
+  return (X.units = out);
+}
+function xUnitExp(u){
+  const mad = surahOf(X.s).v[u.a-1][0].split(" "), disp = exTok(X.s, u.a), al = disp.length === mad.length;
+  const E = [];
+  for (let i = u.w0; i < u.w1; i++) { if (!wHas(mad[i])) continue; E.push(xExpTok(mad[i], al ? disp[i] : mad[i].replace(EX_STOP, ""))); }
+  return E;
+}
+const xUnitText = u => xUnitExp(u).map(e => e.raw).join(" ");
+function xUnitPrev(u){ if (!u.k) return ""; const disp = exTok(X.s, u.a); return disp.slice(Math.max(0, u.w0 - 6), u.w0).join(" "); }
+/* checking */
+function wIsAl(s, j){ const l = s[j+2]; if (!l || l.l !== "\u0644") return false; for (let i = 0; i <= j; i++) if ("\u0648\u0641\u0628\u0643\u0644\u0623".indexOf(s[i].l) < 0) return false; return !/[\u064B-\u0650]/.test(l.m) || l.m.indexOf("\u0651") >= 0; }
+function wSlots(w){
+  const s = [];
+  Array.from(String(w).replace(/\u0640/g, "").replace(/\u0671/g, "\u0627")).forEach(ch => {
+    if (/[\u0621-\u063A\u0641-\u064A]/.test(ch)) s.push({l: ch, m: ""}); else if (/[\u064B-\u065F]/.test(ch) && s.length) s[s.length-1].m += ch; });
+  for (let i = 1; i < s.length; i++) if ((s[i].l === "\u0627" || s[i].l === "\u0649") && s[i].m.indexOf("\u064B") >= 0) { s[i].m = s[i].m.replace("\u064B", ""); s[i-1].m += "\u064B"; }
+  for (let j = 0; j + 1 < s.length; j++) { const nx = s[j+1].l; if (nx !== "\u0627" && nx !== "\u0649") continue; if (s[j].m.replace("\u0651", "") !== "\u064E") continue; if (nx === "\u0627" && wIsAl(s, j)) continue; s[j].m = s[j].m.replace("\u064E", ""); }
+  /* bare alif carries no vowel to check (hamzat al-waṣl), and a shadda on the first letter comes from the word before */
+  s.forEach(x => { if (x.l === "\u0627") x.m = x.m.replace(/[^\u064B]/g, ""); });
+  if (s.length) s[0].m = s[0].m.replace("\u0651", "");
+  /* the name Allah: the keyboard writes الله, so the shadda and fatha on its lām are not asked for */
+  const lt = s.map(x => x.l).join(""); if (/^[وفبتا]{0,2}لله$/.test(lt)) { s[s.length - 3].m = ""; s[s.length - 2].m = ""; }
+  return s.map(x => x.l + Array.from(x.m.replace(/\u0652/g, "")).sort().join(""));
+}
+function wHarOK(e, t){ const a = wSlots(e), b = wSlots(t); if (a.length !== b.length) return true; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+function levOps(a, b){
+  a = Array.from(a); b = Array.from(b); const n = a.length, m = b.length, d = []; let i, j;
+  for (i = 0; i <= n; i++) d[i] = [i]; for (j = 1; j <= m; j++) d[0][j] = j;
+  for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  const ops = []; i = n; j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && d[i][j] === d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)) { if (a[i-1] !== b[j-1]) ops.unshift({o: "s", a: a[i-1], b: b[j-1]}); i--; j--; }
+    else if (i > 0 && d[i][j] === d[i-1][j] + 1) { ops.unshift({o: "d", a: a[i-1]}); i--; }
+    else { ops.unshift({o: "i", b: b[j-1]}); j--; }
+  }
+  return {d: d[n][m], ops};
+}
+function wNear(e, t){ let best = 0, bd = 1e9; e.bs.forEach((b, k) => { const d = levOps(b, t.b).d; if (d < bd) { bd = d; best = k; } }); return {k: best, d: bd}; }
+function wCls(e, t){
+  const k = e.bs.indexOf(t.b);
+  if (k >= 0) { if (!XO.h) return "ok"; return e.vr.some((v, i) => e.bs[i] === t.b && wHarOK(v, t.raw)) ? "ok" : "hk"; }
+  if (e.lb.includes(wLoose(t.b))) return "nr";
+  const nr = wNear(e, t);
+  if (e.b.length >= 2 && nr.d <= Math.max(1, Math.floor(e.b.length / 3))) return "sp";
+  return "bad";
+}
+const WCOST = {ok: 0, hk: .2, nr: .3, sp: .6, bad: 1.8}, WPTS = {ok: 1, hk: .75, nr: .75, sp: .5, mv: .5, bad: 0, miss: 0};
+const WPFX = "\u0648\u0641\u0628\u0643\u0644\u0633";
+/* typed words: a lone و ف ب ك ل س joins the next word, and so does يا / ها (the Qur'an writes يَٰٓأَيُّهَا, يَٰقَوۡمِ as one word) */
+/* what the learner typed, in standard form: Qur'an-style marks pasted or typed on an Arabic keyboard are read like the rest */
+function wNormT(s){
+  return String(s).replace(/[\u2009\u200b-\u200f]/g, "").replace(/\u0623\u0653/g, "\u0622").replace(/\u0640([\u064B-\u0652]*)\u0670\u0654/g, "\u0622").replace(/\u0640([\u064B-\u0652]*)\u0654/g, "\u0621$1")
+    .replace(/[\u0654\u0655\u0653]/g, "").replace(/\u06E1/g, "\u0652").replace(/\u0657/g, "\u064B").replace(/\u065E/g, "\u064C").replace(/\u0656/g, "\u064D").replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, "");
+}
+function wToks(s){
+  const r = []; let p = "";
+  wNormT(s).split(/\s+/).forEach(x => {
+    let b = wBase(x);
+    if (!b) { if (!p) r.push({raw: x, b}); return; }
+    if (p) { x = p + x; b = wBase(x); p = ""; }
+    if ((b.length === 1 && WPFX.indexOf(b) >= 0) || /^[وف]?(يا|ها)$/.test(b)) { p = x; return; }
+    r.push({raw: x, b});
+  });
+  if (p) r.push({raw: p, b: wBase(p)});
+  return r;
+}
+function wCompare(E, typed){
+  const T = wToks(typed).filter(x => x.b), n = E.length, m = T.length, d = [], bk = [], cc = {};
+  const cl = (i, j) => { const k = i + "|" + j; if (!(k in cc)) cc[k] = wCls(E[i], T[j]); return cc[k]; };
+  for (let i = 0; i <= n; i++) { d[i] = []; bk[i] = []; for (let j = 0; j <= m; j++) {
+    if (!i && !j) { d[0][0] = 0; continue; }
+    let best = 1e9, b = null;
+    if (i && j) { const v = d[i-1][j-1] + WCOST[cl(i-1, j-1)]; if (v < best) { best = v; b = "m"; } }
+    if (i) { const v = d[i-1][j] + 1; if (v < best) { best = v; b = "d"; } }
+    if (j) { const v = d[i][j-1] + 1; if (v < best) { best = v; b = "i"; } }
+    d[i][j] = best; bk[i][j] = b;
+  } }
+  const es = [], ts = []; let i = n, j = m;
+  while (i > 0 || j > 0) { const b = bk[i][j];
+    if (b === "m") { es[i-1] = {st: cl(i-1, j-1), t: j-1}; ts[j-1] = {st: cl(i-1, j-1), e: i-1}; i--; j--; }
+    else if (b === "d") { es[i-1] = {st: "miss"}; i--; }
+    else { ts[j-1] = {st: "extra"}; j--; } }
+  for (i = 0; i < n; i++) { if (es[i].st !== "miss" && es[i].st !== "bad") continue;
+    for (j = 0; j < m; j++) { if ((ts[j].st === "extra" || ts[j].st === "bad") && ts[j].e !== i && E[i].bs.includes(T[j].b)) {
+      if (es[i].st === "bad") { const oj = es[i].t; if (ts[oj] && ts[oj].st === "bad") ts[oj] = {st: "extra"}; }
+      if (ts[j].st === "bad") { const oi = ts[j].e; if (es[oi] && es[oi].st === "bad") es[oi] = {st: "miss"}; }
+      es[i] = {st: "mv", t: j}; ts[j] = {st: "mv", e: i}; break; } } }
+  let pts = 0, nok = 0; const notes = [];
+  const A = x => `<span class="xar" lang="ar">${esc(x)}</span>`;
+  const letterNote = (e, t) => { const nr = wNear(e, t), o = levOps(e.bs[nr.k], t.b).ops, parts = [];
+    o.forEach(x => { if (x.o === "s") parts.push(A(x.b) + " should be " + A(x.a)); else if (x.o === "d") parts.push("missing " + A(x.a)); else parts.push("extra " + A(x.b)); });
+    return parts.slice(0, 4).join(", "); };
+  for (i = 0; i < n; i++) { const s = es[i], e = E[i], t = s.t !== undefined ? T[s.t] : null; pts += WPTS[s.st]; if (s.st === "ok") nok++;
+    if (s.st === "hk") notes.push("Harakat: you wrote " + A(t.raw) + ", the text has " + A(e.raw));
+    else if (s.st === "nr") notes.push("Almost: " + A(t.raw) + " → " + A(e.raw) + " (" + letterNote(e, t) + ")");
+    else if (s.st === "sp") notes.push("Spelling: " + A(t.raw) + " → " + A(e.raw) + " (" + letterNote(e, t) + ")");
+    else if (s.st === "bad") notes.push("Wrong word: you wrote " + A(t.raw) + ", the text has " + A(e.raw));
+    else if (s.st === "miss") notes.push("Missing word: " + A(e.raw));
+    else if (s.st === "mv") notes.push("Word order: " + A(e.raw) + " is in a different place"); }
+  let extra = 0; ts.forEach((s, j) => { if (s.st === "extra") { extra++; notes.push("Extra word: " + A(T[j].raw)); } });
+  const score = n ? Math.max(0, Math.min(100, Math.round(100 * (pts - .5 * extra) / n))) : 0;
+  const cls = {ok: "wok", hk: "wnr", nr: "wnr", sp: "wnr", mv: "wnr", bad: "wbad", miss: "wbad wmiss", extra: "wbad wext"};
+  return {score, n, ok: nok, eh: E.map((x, k) => `<span class="${cls[es[k].st]}">${esc(x.raw)}</span>`).join(" "), th: T.map((x, k) => `<span class="${cls[ts[k].st]}">${esc(x.raw)}</span>`).join(" "), notes};
+}
+/* phonetic typing (SIL Arabic Phonetic layout, as in Keyman) */
+const KP = {m:"\u0645",n:"\u0646",b:"\u0628",v:"\u062B",c:"\u0634",x:"\u0621",z:"\u0632",l:"\u0644",k:"\u0643",j:"\u062C",h:"\u0647",g:"\u063A",f:"\u0641",d:"\u062F",s:"\u0633",a:"\u064E",o:"\u0652",i:"\u0639",u:"\u064F",y:"\u064A",t:"\u062A",r:"\u0631",e:"\u0650",w:"\u0648",q:"\u0642",p:"\u067E",
+  V:"\u0630",Z:"\u0638",K:"\u062E",H:"\u062D",D:"\u0636",S:"\u0635",A:"\u0623",Y:"\u0649",T:"\u0637",E:"\u0671",U:"\u0670",I:"\u0657",O:"\u0656",P:"\u0629",
+  ";":"\u061B","?":"\u061F",",":"\u060C","%":"\u066A","*":"\u066D"};
+const KPDK = "QWRFGJLXCBNM";
+const KPC = {"\u064Ea":"\u0627","\u0623A":"\u0622","\u064Fu":"\u0624","\u0650e":"\u0625","\u064Ax":"\u0626","\u064Eo":"\u064B","\u064Fo":"\u064C","\u0650o":"\u064D","\u064Ba":"\u064B\u0627"};
+const KPROT = {a:"\u064E\u0627\u0622\u0623\u0625\u0649\u0639",d:"\u062F\u0636",h:"\u062D\u0647\u062E",s:"\u0633\u0635\u0634",t:"\u062A\u0637\u0629\u062B\u0638\u0630"};
+const KPCONS = "\u0630\u0638\u062E\u062D\u0636\u0635\u0649\u0637\u0645\u0646\u0628\u062B\u0634\u0621\u0632\u0644\u0643\u062C\u0647\u063A\u0641\u062F\u0633\u0639\u064A\u062A\u0631\u0648\u0642";
+const KPDIG = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+function kpRot(ch){ for (const k in KPROT) { const s = KPROT[k], i = s.indexOf(ch); if (i >= 0) return s[(i + 1) % s.length]; } return null; }
+function kpKey(out, c, dk){
+  const last = out.slice(-1); let r;
+  if (KPDK.indexOf(c) >= 0) return {o: out, dk: true};
+  if (!dk && last && (r = KPC[last + c]) !== undefined) out = out.slice(0, -1) + r;
+  else if (c === "/" && !dk && last && (r = kpRot(last))) out = out.slice(0, -1) + r;
+  else if ((c === "<" || c === ">") && !dk && last && KPDIG.indexOf(last) >= 0) out += (c === "<" ? "\u066C" : "\u066B");
+  else if (/[0-9]/.test(c)) out += KPDIG[+c];
+  else if (KP[c] !== undefined) out += KP[c];
+  else out += c;
+  if (!dk) { const n = out.length, a = out[n-2], b = out[n-1];
+    if (n >= 2 && a === b && KPCONS.indexOf(b) >= 0) out = out.slice(0, -1) + "\u0651";
+    else if (out.slice(-3) === "\u0644\u0651\u0647") out = out.slice(0, -3) + "\u0644\u0644\u0647"; }
+  return {o: out, dk: false};
+}
+function kpRun(pre, keys, dk){ let o = pre; Array.from(keys).forEach(c => { const r = kpKey(o, c, dk); o = r.o; dk = r.dk; }); return {o, dk}; }
+const kpType = s => kpRun("", s, false).o;
+const KNAME = {"\u0627":"alif","\u0628":"bā","\u062A":"tā","\u062B":"thā","\u062C":"jīm","\u062D":"ḥā","\u062E":"khā","\u062F":"dāl","\u0630":"dhāl","\u0631":"rā","\u0632":"zāy","\u0633":"sīn","\u0634":"shīn","\u0635":"ṣād","\u0636":"ḍād","\u0637":"ṭā","\u0638":"ẓā","\u0639":"ʿayn","\u063A":"ghayn","\u0641":"fā","\u0642":"qāf","\u0643":"kāf","\u0644":"lām","\u0645":"mīm","\u0646":"nūn","\u0647":"hā","\u0648":"wāw","\u064A":"yā","\u0629":"tā marbūṭa","\u0649":"alif maqṣūra","\u0671":"alif waṣla","\u0670":"dagger alif","\u067E":"pe (Persian)","\u0657":"inverted ḍamma","\u0656":"subscript alif","\u0621":"hamza","\u0623":"alif with hamza above","\u0625":"alif with hamza below","\u0622":"alif madda","\u0624":"wāw with hamza","\u0626":"yā with hamza","\u064E":"fatḥa","\u0650":"kasra","\u064F":"ḍamma","\u0652":"sukūn","\u0651":"shadda","\u064B":"fatḥatān (-an)","\u064D":"kasratān (-in)","\u064C":"ḍammatān (-un)"};
+const kShow = ch => /^[\u064B-\u0652\u0656\u0657\u0670]$/.test(ch) ? "\u25CC" + ch : ch;
+function kHelp(){
+  const row = (k, lab, note) => { const ch = kpType(k); return `<tr><td><kbd>${esc(lab || k)}</kbd></td><td class="xar" lang="ar">${esc(kShow(ch))}</td><td>${esc(note || KNAME[ch] || "")}</td></tr>`; };
+  const tb = arr => `<table>${arr.map(x => typeof x === "string" ? row(x) : row(x[0], x[1], x[2])).join("")}</table>`;
+  const ex = k => `<tr><td><kbd>${esc(k)}</kbd></td><td class="xar" lang="ar">${esc(kpType(k))}</td></tr>`;
+  const L = "bvjdrzscfgklmnhwyqtix".split("");
+  const C = ["T", "D", "S", "Z", "H", "K", "V", "Y", "A", ["AA", 0, "alif madda"], "E", "P"];
+  const V = ["a", "e", "u", "o", ["aa", 0, "long ā (alif)"], ["uw", 0, "long ū"], ["ey", 0, "long ī"], ["ao", 0, "fatḥatān (-an)"], ["eo", 0, "kasratān (-in)"], ["uo", 0, "ḍammatān (-un)"], ["bb", 0, "shadda: type the letter twice"], "U"];
+  const Hz = ["x", "A", ["ee", 0, "alif with hamza below"], ["uu", 0, "wāw with hamza"], ["yx", 0, "yā with hamza"], ["AA", 0, "alif madda"]];
+  const R = [["t/", 0, "t then / turns ت into ط"], ["t//", 0, "… then ة"], ["t///", 0, "… then ث"], ["s/", 0, "س → ص, again → ش"], ["h/", 0, "ه → خ, again → ح"], ["d/", 0, "د → ض"], ["a/", 0, "fatḥa → ا → آ → أ → إ → ى → ع"]];
+  const Pn = [",", "?", ";", "%", ["0123", 0, "digits"]];
+  return `<div class="kbhb"><p>Type with your own keyboard in English letters. They turn into Arabic as you type, using the same keys as Keyman's Arabic Phonetic (SIL) keyboard. If you have an Arabic keyboard on your phone, you can use that too.</p>
+  <ul><li>Small letters give the usual letters: <b>b</b> ب, <b>t</b> ت, <b>s</b> س, <b>d</b> د, <b>h</b> ه, <b>k</b> ك. Capital letters give the heavy ones: <b>T</b> ط, <b>S</b> ص, <b>D</b> ض, <b>Z</b> ظ, <b>H</b> ح, <b>K</b> خ.</li>
+  <li>Some sounds have their own key: <b>i</b> ع, <b>g</b> غ, <b>c</b> ش, <b>v</b> ث, <b>V</b> ذ, <b>q</b> ق, <b>x</b> ء.</li>
+  <li>Vowels are harakat: <b>a</b> fatḥa, <b>e</b> kasra, <b>u</b> ḍamma, <b>o</b> sukūn. So <b>i</b> is ʿayn, not a vowel.</li>
+  <li>Long vowels: <b>aa</b> gives ا, <b>uw</b> gives ُو, <b>ey</b> gives ِي.</li>
+  <li>Tanwīn: a vowel then <b>o</b>. <b>ao</b> ً, <b>eo</b> ٍ, <b>uo</b> ٌ. For ًا type <b>aoa</b>.</li>
+  <li>Shadda: type the letter twice. <b>ll</b> gives لّ. To write two letters without shadda, put <b>Q</b> between them (it types nothing).</li>
+  <li>Tā marbūṭa: <b>t//</b>, as in Keyman, or the shortcut <b>P</b>.</li>
+  <li><b>/</b> after a letter changes it to the next letter in its group, as the table shows.</li>
+  <li>You can write in ordinary spelling or in the Qur'an's own spelling: الصلاة and الصلوٰة, السماوات and السمٰوٰت, يا أيها and يٰأيها all count as right.</li>
+  <li>Harakat are not marked wrong unless you turn on <b>Check harakat</b>. You don't need a fatḥa before a long ā: قا counts as قَا. Full stops and commas are not counted.</li>
+  <li>If your phone shows English letters until you press space, that's normal. They change into Arabic when the word ends.</li>
+  <li>On a computer, Enter checks your answer.</li></ul>
+  <div class="kbt"><div><h4>Examples</h4><table>${["ketaabuo", "qaala", "kallama", "SalaaP", "aallh", "ielmu", "sabaHa"].map(ex).join("")}</table><h4>Letters</h4>${tb(L)}</div><div><h4>Capital letters</h4>${tb(C)}<h4>Harakat and long vowels</h4>${tb(V)}<h4>Hamza</h4>${tb(Hz)}<h4>The / key</h4>${tb(R)}<h4>Punctuation</h4>${tb(Pn)}</div></div>
+  <p class="kbn">Keys from Keyman's Arabic Phonetic (SIL) keyboard. Two additions here: <b>P</b> for ة and <b>aoa</b> for ًا. <b>p</b> gives پ, as in Keyman.</p></div>`;
+}
+/* write screens */
+const xwDone = u => (XWR[u.key] || 0) >= 90;
+function xWSetup(){
+  const U = xUnits(), W = X.wsel || (X.wsel = {}), done = U.filter(xwDone).length, nsel = Object.keys(W).filter(k => W[k]).length;
+  let h = xHead("Write it in Arabic", xRangeLabel());
+  h += `<p class="wint">Read the translation of each ayah and type it in Arabic. The app checks every word and shows what is right and what to fix.</p>`;
+  h += `<div class="stats"><div><b>${U.length}</b>${U.length === 1 ? "part" : "parts"}</div><div><b>${done}</b>written well</div></div>`;
+  h += `<label class="wopt"><input type="checkbox" data-xwh${XO.h ? " checked" : ""}> Check harakat too <span>(harder: every fatḥa, kasra and ḍamma must match)</span></label>`;
+  const nxt = U.filter(u => !xwDone(u)).length;
+  h += `<button type="button" class="go" data-xwgo="all">All ayahs of the range · ${U.length} ${U.length === 1 ? "part" : "parts"}</button>`;
+  if (U.length > 10) h += `<button type="button" class="go sec" data-xwgo="next">Next 10${nxt ? " I haven't written well" : ""}</button>`;
+  h += `<button type="button" class="go sec" data-xwgo="pick">${X.wpick ? "Hide the list" : "Choose ayahs"}</button>`;
+  if (X.wpick) {
+    h += `<div class="wselbar"><button type="button" class="x" data-xwsa>Select all</button><button type="button" class="x" data-xwsn>Clear</button></div><div class="wsel">`;
+    U.forEach((u, i) => {
+      if (i % 10 === 0 && U.length > 10) h += `<div class="wgh"><span>${i + 1}–${Math.min(U.length, i + 10)}</span><button type="button" class="x" data-xwgrp="${i}">Select these</button></div>`;
+      const sc = XWR[u.key], en = xTr(X.s, u.a);
+      h += `<label class="wit${W[i] ? " on" : ""}"><input type="checkbox" data-xwck="${i}"${W[i] ? " checked" : ""}><span class="wn">${u.a}</span><span class="wtx" ${trAttrs()}>${esc(en.length > 140 ? en.slice(0, 137) + "…" : en)}${u.n > 1 ? ` <em>(part ${u.k + 1} of ${u.n})</em>` : ""}</span><span class="wsc2">${sc === undefined ? "" : (sc >= 90 ? "✓ " : "") + sc + "%"}</span></label>`;
+    });
+    h += `</div><button type="button" class="go wstart" data-xwgo="sel"${nsel ? "" : " disabled"}>Start with ${nsel} chosen</button>`;
+  }
+  return h;
+}
+function xWStart(q){ if (!q.length) return; X.wr = {q, val: {}, res: {}, dk: {}, hint: {}, show: {}}; X.view = "write"; }
+function xWItem(k){
+  const W = X.wr, u = xUnits()[W.q[k]];
+  let h = `<div class="wsi" data-xwi="${k}"><div class="wsh"><span class="wn">${u.a}</span><div class="wen" ${trAttrs()}>${esc(xTr(X.s, u.a))}</div></div>`;
+  if (u.n > 1) h += `<div class="wctx">Part ${u.k + 1} of ${u.n} of a long ayah, ${u.nw} words.${u.k ? ` It continues after: <span class="xar" lang="ar" dir="rtl">… ${esc(xUnitPrev(u))}</span>` : " Write only the beginning."}</div>`;
+  h += `<textarea class="wta" data-xwta="${k}" dir="rtl" lang="ar" rows="2" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Type in English letters, e.g. bismi">${esc(W.val[k] || "")}</textarea>`;
+  h += `<div class="wpv" lang="ar" dir="rtl" data-xwpv="${k}"></div>`;
+  h += `<div class="wtools"><button type="button" class="go" data-xwchk="${k}">Check</button><button type="button" class="x" data-xwhint="${k}">Hint</button><button type="button" class="x" data-xwshow="${k}">Show answer</button></div>`;
+  return h + `<div class="whintb" data-xwhb="${k}"></div><div class="wfb" data-xwfb="${k}"></div></div>`;
+}
+function xWSum(){ const W = X.wr, n = W.q.length; let c = 0, s = 0; W.q.forEach((q, k) => { if (W.res[k] !== undefined) { c++; s += W.res[k]; } }); return `<b>${c}</b> of ${n} checked${c ? ` · average <b>${Math.round(s / c)}%</b>` : ""}`; }
+function xWrite(){
+  const W = X.wr, n = W.q.length;
+  let h = `<div class="wpw">` + xHead("Write it in Arabic", xRangeLabel());
+  h += `<p class="wint">Write each ayah in Arabic in the box under it, then press Check.</p>`;
+  h += `<div class="kbw"><label><input type="checkbox" data-xwh${XO.h ? " checked" : ""}> Check harakat</label><details class="kbh"${X.kbOpen ? " open" : ""}><summary>How to type Arabic</summary>${kHelp()}</details></div>`;
+  h += `<div class="wsbar" data-xwsum>${xWSum()}</div><div class="wsheet">`;
+  for (let k = 0; k < n; k++) h += xWItem(k);
+  return h + `</div><button type="button" class="go" data-xwall>Check all</button><button type="button" class="go sec" data-xwfin>Finish</button></div>`;
+}
+/* after the write sheet is drawn: show checks, hints and answers again */
+function xWAfter(){
+  const W = X.wr; if (!W || X.view !== "write") return;
+  W.q.forEach((q, k) => { if (W.res[k] !== undefined) xWCheck(k, true); else if (W.show[k]) xWShowAns(k); if (W.hint[k]) xWHint(k); });
+}
+const xWBox = (a, k) => { const r = xEl(); return r && r.querySelector(`[data-${a}="${k}"]`); };
+function xWConv(ta){
+  const W = X.wr, k = +ta.dataset.xwta, old = W.val[k] || "", v = ta.value, pv = xWBox("xwpv", k);
+  if (v === old) { if (pv) pv.textContent = ""; return; }
+  let p = 0; const m = Math.min(old.length, v.length); while (p < m && old[p] === v[p]) p++;
+  let q = 0; while (q < m - p && old[old.length - 1 - q] === v[v.length - 1 - q]) q++;
+  const ins = v.slice(p, v.length - q), suf = v.slice(v.length - q);
+  if (!/[A-Za-z0-9;?,%*\/<>]/.test(ins)) { W.val[k] = v; W.dk[k] = -1; if (pv) pv.textContent = ""; return; }
+  const r = kpRun(v.slice(0, p), ins, W.dk[k] === p && p > 0), nv = r.o + suf, cp = r.o.length;
+  if (nv !== v) { ta.value = nv; try { ta.setSelectionRange(cp, cp); } catch (e) {} }
+  W.val[k] = nv; W.dk[k] = r.dk ? cp : -1; if (pv) pv.textContent = "";
+}
+function xWPrev(ta){
+  const W = X.wr, k = +ta.dataset.xwta, old = W.val[k] || "", v = ta.value; let p = 0; const m = Math.min(old.length, v.length); while (p < m && old[p] === v[p]) p++;
+  let q = 0; while (q < m - p && old[old.length - 1 - q] === v[v.length - 1 - q]) q++;
+  const t = kpRun(v.slice(0, p), v.slice(p, v.length - q), false).o + v.slice(v.length - q), pv = xWBox("xwpv", k); if (pv) pv.textContent = t === v ? "" : t;
+}
+function xWCheck(k, again, quiet){
+  const W = X.wr, u = xUnits()[W.q[k]], ta = xWBox("xwta", k), typed = ta ? ta.value : (W.val[k] || ""), fb = xWBox("xwfb", k); if (!fb) return;
+  if (!wBase(typed)) { if (!quiet) fb.innerHTML = `<div class="fb">Type the Arabic first, then press Check.</div>`; return; }
+  W.val[k] = typed;
+  const r = wCompare(xUnitExp(u), typed);
+  if (!again) { W.res[k] = r.score; W.hint[k] = false; W.show[k] = false; if (XWR[u.key] === undefined || r.score > XWR[u.key]) { XWR[u.key] = r.score; xSave("aba.x.write", XWR); } }
+  const cl = r.score === 100 ? "ok" : r.score >= 70 ? "mid" : "low";
+  let h = `<div class="wres ${cl}"><b>${r.score}%</b><span>${r.score === 100 ? "All correct. Well done." : r.ok + " of " + r.n + " words exactly right"}</span></div>`;
+  if (r.score < 100) {
+    h += `<div class="wlab">The text</div><div class="wln" lang="ar" dir="rtl">${r.eh}</div><div class="wlab">Your answer</div><div class="wln" lang="ar" dir="rtl">${r.th}</div>`;
+    if (r.notes.length) h += `<ul class="wnotes">${r.notes.slice(0, 12).map(x => `<li>${x}</li>`).join("")}${r.notes.length > 12 ? `<li>and ${r.notes.length - 12} more</li>` : ""}</ul>`;
+    h += `<div class="hint">Fix your answer above and press Check again.</div>`;
+  }
+  fb.innerHTML = h; const hb = xWBox("xwhb", k); if (hb && !again) hb.innerHTML = "";
+  const it = xWBox("xwi", k); if (it) { it.classList.remove("ok", "mid", "low"); it.classList.add(cl); }
+  const sm = xEl() && xEl().querySelector("[data-xwsum]"); if (sm) sm.innerHTML = xWSum();
+}
+function xWHint(k){ const u = xUnits()[X.wr.q[k]], ws = xUnitExp(u); X.wr.hint[k] = true;
+  const b = xWBox("xwhb", k); if (b) b.innerHTML = `<div class="whint"><span>${ws.length} words. First letters:</span><div class="xar" lang="ar" dir="rtl">${ws.map(x => esc(Array.from(x.b)[0] || "") + "…").join(" ")}</div></div>`; }
+function xWShowAns(k){ const u = xUnits()[X.wr.q[k]]; X.wr.show[k] = true;
+  const b = xWBox("xwfb", k); if (b) b.innerHTML = `<div class="wlab">The text</div><div class="wln" lang="ar" dir="rtl">${esc(xUnitText(u))}${u.k === u.n - 1 ? ` <span class="end">﴿${arNum(u.a)}﴾</span>` : ""}</div><div class="hint">Now try typing it yourself and press Check.</div>`; }
+function xWCheckAll(){
+  const W = X.wr; let first = -1;
+  W.q.forEach((q, k) => { const ta = xWBox("xwta", k); if (ta && wBase(ta.value)) xWCheck(k, false, true); else if (first < 0) first = k; });
+  const sm = xEl() && xEl().querySelector("[data-xwsum]");
+  if (sm) { sm.innerHTML = xWSum() + (first >= 0 ? ` · <a href="#" data-xwgoto="${first}">first empty box</a>` : ""); try { sm.scrollIntoView({block: "center"}); } catch (e) {} }
+}
+function xWEnd(){
+  const W = X.wr, n = W.q.length, U = xUnits(); let sum = 0; const low = [];
+  const rows = W.q.map((qi, k) => { const u = U[qi], s = W.res[k], en = xTr(X.s, u.a); sum += s || 0; if (s === undefined || s < 100) low.push(qi);
+    return `<li><span class="wn">${u.a}${u.n > 1 ? "·" + (u.k + 1) : ""}</span><span class="wtx" ${trAttrs()}>${esc(en.length > 90 ? en.slice(0, 87) + "…" : en)}</span><span class="wsc2">${s === undefined ? "not checked" : s + "%"}</span></li>`; }).join("");
+  X.wlow = low;
+  return xHead("Write it in Arabic · finished", xRangeLabel()) + `<div class="q"><div class="big">${Math.round(sum / n)}%</div><div class="hint">Average over ${n} ${n === 1 ? "part" : "parts"}</div><ul class="wsum">${rows}</ul></div>` +
+    (low.length ? `<button type="button" class="go" data-xwagain>Write the ${low.length} that weren't perfect again</button>` : "") +
+    `<button type="button" class="go sec" data-xwback>Back to my answers</button><button type="button" class="go sec" data-xm="write">Choose other ayahs</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
+}
+
+/* --- drawing --- */
+const xEl = () => document.getElementById("xw");
+function xScreen(){
+  if (!S.Q) return "";
+  if (!xEnsure()) return `<p class="muted">Loading the words of surah ${S.ex.s}…</p>`;
+  switch (X.view) {
+    case "list": return xList();
+    case "cards": return xCard();
+    case "quiz": return X.i >= X.qs.length ? xQuizEnd() : xQuiz();
+    case "match": return xMatch();
+    case "spell": return xSpell();
+    case "wsetup": return xWSetup();
+    case "write": return xWrite();
+    case "wend": return xWEnd();
+    default: return xHome();
+  }
+}
+/* redraw only the exercise area; keep = keep the scroll position */
+function xDraw(keep){
+  const el = xEl(); if (!el) return render();
+  const y = window.scrollY;
+  el.innerHTML = xScreen();
+  if (keep) window.scrollTo(0, y);
+  else { const top = el.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > top) window.scrollTo(0, Math.max(0, top)); }
+  xAfter();
+}
+function xAfter(){ const el = xEl(), tp = document.querySelector(".top"); if (el && tp) el.style.setProperty("--xtop", (getComputedStyle(tp).position === "sticky" ? tp.offsetHeight : 0) + "px"); if (X && X.view === "write") xWAfter(); }
+function xMode(m){
+  if (XQM[m]) xStartQuiz(m);
+  else if (m === "match") xStartMatch();
+  else if (m === "list") { X.view = "list"; X.hide = "none"; X.rv = {}; }
+  else if (m === "spell") xStartSpell();
+  else if (m === "write") { X.view = "wsetup"; }
+  else xStartCards();
 }
 function viewExercise(){
-  if (!S.ex) S.ex = {s: EX_SURAHS[0], from: 1, to: surahOf(EX_SURAHS[0]).v.length, phase: "pick"};
-  const E = S.ex, s = E.s, n = surahOf(s).v.length, d = exData(s);
-  let body = "";
-  if (E.phase === "pick") {
-    const failed = EXD[s] && EXD[s].fail;
-    body = `<p class="muted small" style="margin:0">Fill-the-blank questions: one word of each ayah is missing and its translation is highlighted in yellow. Choose the right word; you see the answer straight away, and the score at the end. Longer ayahs have more blanks (up to 5 words: 1, up to 10: 2, up to 20: 3, longer: 4), numbered in the ayah and in the translation. Each time the blanks change.</p>
+  if (!S.ex) { const s0 = S.surah && surahOf(S.surah) ? S.surah : 1; S.ex = {s: s0, from: 1, to: surahOf(s0).v.length}; }
+  const E = S.ex, s = E.s, n = surahOf(s).v.length;
+  setTimeout(xAfter, 0);
+  return `<div class="phead"><h1>Exercise</h1><button type="button" class="btn" data-focus aria-label="Full screen">⛶ Full screen</button></div>
     <div class="learn-bar">
       <label class="flabel" for="ex-s">Surah</label><select id="ex-s">${EX_SURAHS.map(x => `<option value="${x}" ${x === s ? "selected" : ""}>${x} · ${esc(surahOf(x).tl)}</option>`).join("")}</select>
       <label class="flabel" for="ex-from">Ayah</label>${ayahSelect("ex-from", n, E.from)}
       <label class="flabel" for="ex-to">to</label>${ayahSelect("ex-to", n, E.to)}
-      <label class="flabel" for="ex-n">or number of ayahs</label>${ayahCount("ex-n", n, E.to-E.from+1)}
-      <button type="button" class="btn small primary" data-exstart ${d ? "" : "disabled"}>${d ? "Start" : failed ? "Unavailable" : "Loading…"}</button>
+      <label class="flabel" for="ex-n">or number of ayahs</label>${ayahCount("ex-n", n, E.to - E.from + 1)}
     </div>
-    <p class="small muted">Questions are generated automatically from the Qur'an's grammar data and are an unreviewed draft: if two options both seem right, choose the closest to the highlighted meaning. Surah 97 is hand-written.</p>`;
-  } else if (E.phase === "run") {
-    const q = E.qs[E.i], done = exDone(q), sc = exScore(E), tot = exTotal(E), nb = q.bl.length;
-    const optRows = q.bl.map((bk, b) => {
-      const pk = q.pk[b], got = pk !== null;
-      return `${nb > 1 ? `<div class="exlab small muted">Blank ${b + 1}${got ? (bk.opts[pk].ok ? " · ✓" : " · ✗") : ""}</div>` : ""}<div class="exopts" dir="rtl">${bk.opts.map((o, j) => `<button type="button" class="ar ${got ? (o.ok ? "ok" : j === pk ? "bad" : "") : ""}" lang="ar" data-exopt="${b}:${j}" ${got ? "disabled" : ""}>${esc(exWord(o.r, q.m))}</button>`).join("")}</div>`;
-    }).join("");
-    body = `<div class="row small"><span class="muted">Question ${E.i + 1} of ${E.qs.length} · Ayah ${s}:${q.a}${nb > 1 ? ` · ${nb} blanks` : ""}</span><span class="spacer"></span><b>Score ${sc}</b></div>
-    <div class="exq">
-      <div class="ar exline" lang="ar" dir="rtl">${exLine(s, q)}</div>
-      <p class="extr">${exTrans(s, q)}</p>
-      ${optRows}
-      ${done ? `<p class="exres ${exRight(q) === nb ? "ok" : "bad"}">${nb === 1 ? (exRight(q) ? "✓ Correct" : "✗ Wrong — the right word is shown in green") : `${exRight(q)} of ${nb} correct${exRight(q) < nb ? " — the right words are shown in green" : ""}`}</p>
-      <div class="row"><button type="button" class="btn primary" data-exnext>${E.i + 1 < E.qs.length ? "Next question" : "See score"}</button></div>` : ""}
-    </div>`;
-  } else {
-    const sc = exScore(E), tot = exTotal(E);
-    body = `<div class="exq"><div class="muted small">Your score</div><div class="exscore">${sc} / ${tot}</div>
-      <div>${sc === tot ? "Perfect." : sc >= tot * 0.6 ? "Good work." : "Keep practising."}</div>
-      <ul class="exlist">${E.qs.map(q => `<li>${q.bl.map((bk, b) => q.pk[b] !== null && bk.opts[q.pk[b]].ok ? "✓" : "✗").join("")} <button type="button" class="reflink" data-go="${s}:${q.a}">Ayah ${s}:${q.a}</button> ${q.bl.map(bk => `<span class="ar" lang="ar" dir="rtl">${esc(exWord(bk.opts.find(o => o.ok).r, q.m))}</span>`).join(" · ")}</li>`).join("")}</ul>
-      <div class="row"><button type="button" class="btn primary" data-exagain>Try again (new blanks)</button><button type="button" class="btn ghost" data-exreset>Choose another range</button></div></div>`;
-  }
-  return `<div class="phead"><h1>Exercise</h1><button type="button" class="btn" data-focus aria-label="Full screen">⛶ Full screen</button></div>${body}`;
+    <div id="xw">${xScreen()}</div>`;
 }
-
+/* --- events (own listeners; capture phase so the app's general handlers don't also act) --- */
+document.addEventListener("click", ev => {
+  const root = xEl(); if (!root || !X || !root.contains(ev.target)) return;
+  const t = ev.target, c = sel => t.closest(sel);
+  let b;
+  const done = (keep) => { ev.stopPropagation(); ev.preventDefault(); xDraw(keep); };
+  if ((b = c("[data-xflip]"))) { ev.stopPropagation(); xTurn(); return; }
+  if ((b = c("[data-xgo]"))) { X.view = "home"; return done(); }
+  if ((b = c("[data-xm]")) && !b.disabled) { xMode(b.dataset.xm); return done(); }
+  if ((b = c("[data-xa]")) && !b.disabled) { xAnswer(+b.dataset.xa); return done(true); }
+  if (c("[data-xnext]")) { X.i++; return done(); }
+  if ((b = c("[data-xml]"))) { xMatchTap("l", +b.dataset.xml); return done(true); }
+  if ((b = c("[data-xmr]"))) { xMatchTap("r", +b.dataset.xmr); return done(true); }
+  if ((b = c("[data-xk]"))) { const ok = b.dataset.xk === "1"; xMark(X.deck[X.ci], ok); if (ok) X.know++; X.ci++; X.flip = false; X.fresh = true; return done(true); }
+  if ((b = c("[data-xwl]"))) { X.hide = b.dataset.xwl; X.rv = {}; return done(true); }
+  if ((b = c("[data-xwr]")) && X.hide !== "none" && !c(".reflink")) { const i = +b.dataset.xwr; X.rv[i] = !X.rv[i]; return done(true); }
+  if ((b = c("[data-xtl]")) && !b.disabled) { xSpellTap(+b.dataset.xtl); return done(true); }
+  if (c("[data-xsundo]")) { const s = X.sw, x = s.pick.pop(); if (x !== undefined) delete s.used[x]; s.fb = ""; return done(true); }
+  if (c("[data-xsshow]")) { const s = X.sw; if (!s.wrong) { s.wrong = true; xMark(s.w, false); X.miss.push(s.w); } s.pick = s.L.map((x, i) => i); s.done = true; return done(true); }
+  if (c("[data-xsnext]")) { X.si++; if (X.si < X.sp.length) xSpellNew(); return done(); }
+  /* write */
+  if ((b = c("[data-xwgo]"))) {
+    const U = xUnits(), m = b.dataset.xwgo, all = U.map((u, i) => i);
+    if (m === "all") xWStart(all);
+    else if (m === "next") { let q = all.filter(i => !xwDone(U[i])).slice(0, 10); if (!q.length) q = all.slice(0, 10); xWStart(q); }
+    else if (m === "pick") { X.wpick = !X.wpick; return done(true); }
+    else if (m === "sel") xWStart(all.filter(i => X.wsel[i]));
+    return done();
+  }
+  if (c("[data-xwsa]")) { xUnits().forEach((u, i) => { X.wsel[i] = true; }); return done(true); }
+  if (c("[data-xwsn]")) { X.wsel = {}; return done(true); }
+  if ((b = c("[data-xwgrp]"))) { const s0 = +b.dataset.xwgrp, e0 = Math.min(xUnits().length, s0 + 10); let all = true; for (let k = s0; k < e0; k++) if (!X.wsel[k]) all = false; for (let k = s0; k < e0; k++) X.wsel[k] = !all; return done(true); }
+  if ((b = c("[data-xwchk]"))) { ev.stopPropagation(); xWCheck(+b.dataset.xwchk); return; }
+  if (c("[data-xwall]")) { ev.stopPropagation(); xWCheckAll(); return; }
+  if (c("[data-xwfin]")) { X.view = "wend"; return done(); }
+  if (c("[data-xwback]")) { X.view = "write"; return done(); }
+  if (c("[data-xwagain]")) { xWStart(X.wlow || []); return done(); }
+  if ((b = c("[data-xwgoto]"))) { ev.preventDefault(); ev.stopPropagation(); const ta = xWBox("xwta", +b.dataset.xwgoto); if (ta) { try { ta.scrollIntoView({block: "center"}); ta.focus(); } catch (e) {} } return; }
+  if ((b = c("[data-xwhint]"))) { ev.stopPropagation(); xWHint(+b.dataset.xwhint); return; }
+  if ((b = c("[data-xwshow]"))) { ev.stopPropagation(); xWShowAns(+b.dataset.xwshow); return; }
+}, true);
+document.addEventListener("change", ev => {
+  const t = ev.target; if (!X || !xEl() || !xEl().contains(t)) return;
+  if (t.id === "x-set") { X.set = +t.value; X.pool = X.set < 0 ? X.all : X.sets[X.set] || X.all; ev.stopPropagation(); return xDraw(true); }
+  if (t.hasAttribute("data-xwh")) { XO.h = t.checked; xSave("aba.x.opt", XO); ev.stopPropagation(); if (X.view === "write") X.wr.q.forEach((q, k) => { if (X.wr.res[k] !== undefined) xWCheck(k, true); }); return; }
+  if (t.dataset.xwck !== undefined) {
+    ev.stopPropagation(); X.wsel[+t.dataset.xwck] = t.checked; const lab = t.closest(".wit"); if (lab) lab.classList.toggle("on", t.checked);
+    const nsel = Object.keys(X.wsel).filter(k => X.wsel[k]).length, b = xEl().querySelector(".wstart"); if (b) { b.textContent = `Start with ${nsel} chosen`; b.disabled = !nsel; }
+  }
+}, true);
+document.addEventListener("toggle", ev => { if (ev.target && ev.target.classList && ev.target.classList.contains("kbh") && X) X.kbOpen = ev.target.open; }, true);
+document.addEventListener("keydown", ev => {
+  const t = ev.target; if (!t || !t.dataset || !X) return;
+  if (t.dataset.xflip !== undefined && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); xTurn(); return; }
+  if (t.dataset.xwta !== undefined && X.wr && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); const k = +t.dataset.xwta; xWCheck(k); const nx = xWBox("xwta", k + 1); if (nx && !nx.value) try { nx.focus(); } catch (e) {} }
+});
+const xIsWta = t => t && t.dataset && t.dataset.xwta !== undefined && X && X.wr && X.view === "write";
+document.addEventListener("input", ev => { if (xIsWta(ev.target)) { ev.stopPropagation(); if (ev.isComposing) xWPrev(ev.target); else xWConv(ev.target); } }, true);
+document.addEventListener("compositionend", ev => { if (xIsWta(ev.target)) xWConv(ev.target); });
 /* Rukūʿ starts per surah (558 in all; Indo-Pak/quran.com division). Source: quran-meta package, checked against quran.ai metadata. */
 const RUKU = {1:[1],2:[1,8,21,30,40,47,60,62,72,83,87,97,104,113,122,130,142,148,153,164,168,177,183,189,197,211,217,222,229,232,236,243,249,254,258,261,267,274,282,284],3:[1,10,21,31,42,55,64,72,81,92,102,110,121,130,144,149,156,172,181,190],4:[1,11,15,23,26,34,43,51,60,71,77,88,92,97,101,105,113,116,127,135,142,153,163,172],5:[1,6,12,20,27,35,44,51,57,67,78,87,94,101,109,116],6:[1,11,21,31,42,51,56,61,71,83,91,95,101,111,122,130,141,145,151,155],7:[1,11,26,32,40,48,54,59,65,73,85,94,100,109,127,130,142,148,152,158,163,172,182,189],8:[1,11,20,29,38,45,49,59,65,70],9:[1,7,17,25,30,38,43,60,67,73,81,90,100,111,119,123],10:[1,11,21,31,41,54,61,71,83,93,104],11:[1,9,25,36,50,61,69,84,96,110],12:[1,7,21,30,36,43,50,58,69,80,94,105],13:[1,8,19,27,32,38],14:[1,7,13,22,28,35,42],15:[1,16,26,45,61,80],16:[1,10,22,26,35,41,51,61,66,71,77,84,90,101,111,120],17:[1,11,23,31,41,53,61,71,78,85,94,101],18:[1,13,18,23,32,45,50,54,60,71,83,102],19:[1,16,41,51,66,83],20:[1,25,55,77,90,105,116,129],21:[1,11,30,42,51,76,94],22:[1,11,23,26,34,39,49,58,65,73],23:[1,23,33,51,78,93],24:[1,11,21,27,35,41,51,58,62],25:[1,10,21,35,45,61],26:[1,10,34,53,70,105,123,141,160,176,192],27:[1,15,32,45,59,67,83],28:[1,14,22,29,43,51,61,76,83],29:[1,14,23,31,45,52,64],30:[1,11,20,28,41,54],31:[1,12,20,31],32:[1,12,23],33:[1,9,21,28,35,41,53,59,69],34:[1,10,22,31,37,46],35:[1,8,15,27,38],36:[1,13,33,51,68],37:[1,22,75,114,139],38:[1,15,27,41,65],39:[1,10,22,32,42,53,64,71],40:[1,10,21,28,38,51,61,69,79],41:[1,9,19,26,33,45],42:[1,10,20,30,44],43:[1,16,26,36,46,57,68],44:[1,30,43],45:[1,12,22,27],46:[1,11,21,27],47:[1,12,20,29],48:[1,11,18,27],49:[1,11],50:[1,16,30],51:[1,24,47],52:[1,29],53:[1,26,33],54:[1,23,41],55:[1,26,46],56:[1,39,75],57:[1,11,20,26],58:[1,7,14],59:[1,11,18],60:[1,7],61:[1,10],62:[1,9],63:[1,9],64:[1,11],65:[1,8],66:[1,8],67:[1,15],68:[1,34],69:[1,38],70:[1,36],71:[1,21],72:[1,20],73:[1,20],74:[1,32],75:[1,31],76:[1,23],77:[1,41],78:[1,31],79:[1,27],80:[1],81:[1],82:[1],83:[1],84:[1],85:[1],86:[1],87:[1],88:[1],89:[1],90:[1],91:[1],92:[1],93:[1],94:[1],95:[1],96:[1],97:[1],98:[1],99:[1],100:[1],101:[1],102:[1],103:[1],104:[1],105:[1],106:[1],107:[1],108:[1],109:[1],110:[1],111:[1],112:[1],113:[1],114:[1]};
 /*PAGE15-START*/const PAGE15 = {"1":[[1,1]],"2":[[1,2],[5,3],[16,4],[24,5],[30,6],[38,7],[49,8],[58,9],[62,10],[70,11],[77,12],[84,13],[89,14],[94,15],[102,16],[106,17],[113,18],[120,19],[127,20],[135,21],[142,22],[147,23],[157,24],[165,25],[173,26],[178,27],[185,28],[188,29],[194,30],[198,31],[204,32],[212,33],[216,34],[220,35],[225,36],[230,37],[233,38],[236,39],[243,40],[248,41],[253,42],[257,43],[260,44],[265,45],[270,46],[275,47],[282,48],[283,49]],"3":[[1,50],[9,51],[16,52],[23,53],[30,54],[38,55],[46,56],[54,57],[63,58],[71,59],[78,60],[84,61],[92,62],[101,63],[109,64],[116,65],[122,66],[133,67],[141,68],[148,69],[154,70],[158,71],[166,72],[174,73],[181,74],[187,75],[194,76]],"4":[[1,77],[6,78],[11,79],[13,80],[19,81],[24,82],[29,83],[35,84],[42,85],[47,86],[55,87],[61,88],[69,89],[76,90],[81,91],[88,92],[92,93],[96,94],[102,95],[106,96],[114,97],[122,98],[128,99],[135,100],[141,101],[148,102],[155,103],[163,104],[171,105],[176,106]],"5":[[3,107],[6,108],[10,109],[14,110],[18,111],[24,112],[32,113],[37,114],[42,115],[46,116],[51,117],[57,118],[64,119],[69,120],[76,121],[83,122],[90,123],[96,124],[104,125],[109,126],[114,127]],"6":[[1,128],[9,129],[19,130],[27,131],[35,132],[44,133],[52,134],[59,135],[68,136],[74,137],[82,138],[91,139],[95,140],[102,141],[111,142],[119,143],[125,144],[131,145],[138,146],[143,147],[147,148],[152,149],[158,150]],"7":[[1,151],[12,152],[23,153],[31,154],[38,155],[44,156],[52,157],[58,158],[68,159],[74,160],[82,161],[88,162],[96,163],[105,164],[122,165],[131,166],[138,167],[144,168],[150,169],[156,170],[160,171],[164,172],[171,173],[179,174],[188,175],[196,176]],"8":[[1,177],[9,178],[17,179],[26,180],[34,181],[41,182],[46,183],[53,184],[62,185],[70,186]],"9":[[1,187],[7,188],[14,189],[21,190],[27,191],[32,192],[37,193],[42,194],[48,195],[55,196],[62,197],[69,198],[73,199],[80,200],[87,201],[94,202],[100,203],[107,204],[112,205],[118,206],[123,207]],"10":[[1,208],[7,209],[15,210],[21,211],[26,212],[34,213],[42,214],[53,215],[62,216],[71,217],[79,218],[89,219],[98,220],[107,221]],"11":[[6,222],[13,223],[20,224],[29,225],[38,226],[46,227],[54,228],[63,229],[73,230],[82,231],[89,232],[98,233],[109,234],[118,235]],"12":[[5,236],[15,237],[23,238],[31,239],[38,240],[44,241],[53,242],[64,243],[70,244],[79,245],[87,246],[96,247],[103,248]],"13":[[1,249],[6,250],[14,251],[18,252],[27,253],[34,254],[42,255]],"14":[[6,256],[11,257],[21,258],[27,259],[36,260],[44,261]],"15":[[2,262],[19,263],[34,264],[53,265],[73,266],[91,267]],"16":[[7,268],[15,269],[27,270],[35,271],[43,272],[55,273],[65,274],[73,275],[80,276],[88,277],[94,278],[103,279],[112,280],[119,281]],"17":[[1,282],[8,283],[18,284],[30,285],[41,286],[52,287],[61,288],[70,289],[81,290],[93,291],[101,292]],"18":[[1,293],[12,294],[19,295],[23,296],[30,297],[39,298],[48,299],[55,300],[63,301],[75,302],[84,303],[97,304],[110,305]],"19":[[12,306],[26,307],[39,308],[52,309],[64,310],[76,311],[96,312]],"20":[[13,313],[39,314],[52,315],[66,316],[77,317],[87,318],[98,319],[114,320],[127,321]],"21":[[1,322],[12,323],[25,324],[36,325],[46,326],[58,327],[73,328],[82,329],[91,330],[103,331]],"22":[[2,332],[7,333],[16,334],[24,335],[31,336],[38,337],[47,338],[56,339],[65,340],[73,341]],"23":[[1,342],[18,343],[28,344],[43,345],[59,346],[75,347],[90,348],[105,349]],"24":[[1,350],[8,351],[19,352],[27,353],[32,354],[37,355],[44,356],[54,357],[59,358],[62,359]],"25":[[3,360],[12,361],[21,362],[33,363],[45,364],[58,365],[69,366]],"26":[[5,367],[24,368],[44,369],[65,370],[91,371],[118,372],[143,373],[167,374],[190,375],[216,376]],"27":[[6,377],[17,378],[27,379],[40,380],[47,381],[60,382],[67,383],[80,384],[89,385]],"28":[[6,386],[14,387],[21,388],[29,389],[36,390],[44,391],[51,392],[60,393],[71,394],[78,395],[85,396]],"29":[[6,397],[14,398],[22,399],[29,400],[37,401],[45,402],[53,403],[64,404]],"30":[[6,405],[16,406],[25,407],[33,408],[42,409],[50,410],[59,411]],"31":[[11,412],[19,413],[28,414]],"32":[[1,415],[11,416],[21,417]],"33":[[1,418],[7,419],[16,420],[23,421],[31,422],[36,423],[44,424],[51,425],[55,426],[63,427]],"34":[[1,428],[8,429],[15,430],[23,431],[33,432],[41,433],[49,434]],"35":[[4,435],[12,436],[19,437],[30,438],[38,439],[44,440]],"36":[[10,441],[22,442],[38,443],[53,444],[71,445]],"37":[[4,446],[30,447],[57,448],[83,449],[108,450],[134,451],[161,452]],"38":[[4,453],[19,454],[28,455],[44,456],[63,457],[83,458]],"39":[[6,459],[11,460],[22,461],[32,462],[41,463],[48,464],[57,465],[68,466],[75,467]],"40":[[8,468],[17,469],[26,470],[33,471],[41,472],[50,473],[59,474],[67,475],[78,476]],"41":[[1,477],[12,478],[21,479],[29,480],[39,481],[47,482]],"42":[[1,483],[11,484],[16,485],[23,486],[32,487],[44,488],[52,489]],"43":[[12,490],[24,491],[36,492],[50,493],[64,494],[80,495]],"44":[[5,496],[27,497],[49,498]],"45":[[7,499],[18,500],[27,501]],"46":[[1,502],[9,503],[16,504],[23,505],[30,506]],"47":[[2,507],[12,508],[19,509],[30,510]],"48":[[1,511],[10,512],[16,513],[24,514],[29,515]],"49":[[5,516],[12,517]],"50":[[1,518],[16,519],[35,520]],"51":[[7,521],[31,522],[51,523]],"52":[[15,524],[32,525]],"53":[[1,526],[26,527],[40,528]],"54":[[4,529],[25,530],[45,531]],"55":[[14,532],[39,533],[67,534]],"56":[[17,535],[52,536],[77,537]],"57":[[4,538],[11,539],[18,540],[25,541]],"58":[[1,542],[7,543],[12,544],[21,545]],"59":[[4,546],[10,547],[17,548]],"60":[[1,549],[5,550],[11,551]],"61":[[5,552],[14,553]],"62":[[7,554]],"63":[[4,555]],"64":[[1,556],[9,557]],"65":[[1,558],[6,559]],"66":[[1,560],[7,561]],"67":[[1,562],[11,563],[23,564]],"68":[[7,565],[32,566],[49,567]],"69":[[13,568],[35,569]],"70":[[5,570],[32,571]],"71":[[3,572],[19,573]],"72":[[2,574],[15,575],[28,576]],"73":[[16,577]],"74":[[1,578],[31,579],[50,580]],"75":[[15,581]],"76":[[1,582],[15,583],[31,584]],"77":[[26,585]],"78":[[1,586],[28,587]],"79":[[9,588],[39,589]],"80":[[21,590]],"81":[[8,591]],"82":[[6,592]],"83":[[11,593],[34,594]],"84":[[22,595]],"85":[[14,596]],"87":[[1,597]],"88":[[8,598]],"89":[[10,599]],"90":[[1,600]],"91":[[6,601]],"92":[[19,602]],"95":[[1,603]],"96":[[18,604]],"98":[[7,605]],"100":[[9,606]],"103":[[1,607]],"106":[[1,608]],"109":[[3,609]],"113":[[1,610]]};/*PAGE15-END*/
@@ -5062,11 +5925,6 @@ document.addEventListener("click", async (ev) => {
   if (d.go) { if (!M?.min) closeModal(); return goRef(d.go); }
   if (d.vtoggle !== undefined) { S.vocabOpen = !S.vocabOpen; render(); if (S.vocabOpen) requestAnimationFrame(() => document.getElementById("vocab")?.scrollIntoView({block:"start"})); return; }
   if (d.bm) { bmToggle(d.bm); if (d.bmclear) render(); return; }
-  if (d.exstart !== undefined) { exStart(); return render(); }
-  if (d.exopt !== undefined) { const E = S.ex, q = E.qs[E.i], [b, j] = d.exopt.split(":").map(Number); if (q.pk[b] !== null) return; q.pk[b] = j; return render(); }
-  if (d.exnext !== undefined) { const E = S.ex; if (E.i + 1 < E.qs.length) E.i++; else E.phase = "done"; render(); window.scrollTo(0, 0); return; }
-  if (d.exagain !== undefined) { exStart(); render(); window.scrollTo(0, 0); return; }
-  if (d.exreset !== undefined) { S.ex.phase = "pick"; return render(); }
   if (d.jump) {
     const el = document.getElementById(d.jump); if (!el) return;
     const y = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - (d.jump === "tbl-top" ? 0 : 56));
