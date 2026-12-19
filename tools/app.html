@@ -253,7 +253,7 @@ mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
 #xw .setl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:14px;color:var(--muted)}
 #xw .setl select{flex:1;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 #xw .wtab{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
-#xw .wr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+#xw .wr{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
 #xw .wr:first-child{border-top:0}
 #xw .wa{font-family:var(--f-quran);font-size:calc(var(--xar) - 4px);line-height:1.7;direction:rtl;text-align:right;order:2}
 #xw .wa small{display:block;font-size:17px;color:var(--muted)}
@@ -363,6 +363,7 @@ mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
 #xw .xrl{font-size:15px;margin:4px 0 12px}
 #xw .xtr{font-size:15px;line-height:1.55;margin:8px 0 2px;color:var(--ink)}
 #xw .xtr .muted{color:var(--muted)}
+#xw .xstar{border:0;background:none;font-size:20px;line-height:1;color:#c98a00;padding:2px 6px;align-self:center}#xw .wr.xmkd{background:rgba(255,196,0,.12)}#xw .xmkline{font-size:14px;margin:4px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(255,196,0,.14)}#xw .xmkline.muted{background:none;padding:0 2px}#xw .xblank.cur{border-bottom-color:#e0a000;background:rgba(255,224,102,.35)}#xw .xgap{border-radius:4px;padding:0 2px}#xw .xgap.ok{background:var(--xok);color:var(--xokt)}#xw .xgap.no{background:var(--xno);color:var(--xnot)}#xw .xgn{font-size:12px;color:var(--accent);font-family:system-ui,sans-serif;margin:0 1px}
 #xw mark.xmk{background:#FFE066;color:#1a1a1a;border-radius:4px;padding:0 2px}
 #xw .xblank{display:inline-block;min-width:3em;border-bottom:3px solid var(--accent);color:transparent;user-select:none}
 #xw .qa .end,#xw .wln .end{font-family:"Scheherazade New",var(--f-quran);font-size:.85em;color:var(--muted)}
@@ -567,7 +568,7 @@ h3[lang="ur"],h3[lang="ar"]{font-family:inherit}
 .gf-r .gar{font:17px/1.7 var(--f-ar)}
 .gf-p{margin-inline-end:6px;opacity:.6}.gf-p.q{opacity:1}.gf-p.q::after{content:" ●";font-size:8px;color:var(--accent)}
 .gf-n{font-size:11.5px;color:var(--muted);margin-top:2px}
-.wtok{cursor:pointer;border-radius:5px}.wtok:hover,.wtok:focus-visible{background:var(--sunk)}
+.wtok{cursor:pointer;border-radius:5px}.wtok.umk{background:rgba(255,196,0,.22);text-decoration:underline dotted #c98a00;text-decoration-thickness:2px;text-underline-offset:7px}.btn.umon{background:#FFE066;color:#1a1a1a;border-color:#e0b800}.wtok:hover,.wtok:focus-visible{background:var(--sunk)}
 .dialog.flash{max-width:440px}
 .flash-word{border:0;background:var(--sunk);border-radius:10px;font:46px/1.9 var(--f-quran);cursor:pointer;padding:4px 10px;text-align:center}
 .gseg-rel{font:14px/1.6 var(--f-ar);color:var(--accent);margin-top:2px}
@@ -1393,10 +1394,34 @@ const XDAY = 864e5, XINT = [0, XDAY, 2*XDAY, 4*XDAY, 8*XDAY, 16*XDAY];
 function xShuf(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const xBox = w => XB[w.id] || 0;
 function xMark(w, ok){ const b = ok ? Math.min(5, (XB[w.id] || 0) + 1) : 0; XB[w.id] = b; XDUE[w.id] = Date.now() + XINT[b]; xSave("aba.x.box", XB); xSave("aba.x.due", XDUE); }
-function xWeighted(n, arr){
+function xWeighted(n, arr, f){
   const now = Date.now();
   const pri = w => !(w.id in XB) ? 2 : (XDUE[w.id] || 0) <= now ? (XB[w.id] === 0 ? 0 : 1) : 3 + XB[w.id];
-  return xShuf(arr || X.pool).sort((x, y) => pri(x) - pri(y)).slice(0, n);
+  const ord = a => xShuf(a).sort((x, y) => pri(x) - pri(y));
+  const pool = (arr || X.pool).filter(w => !f || f(w));
+  /* words marked as unfamiliar come first (from the whole range), up to 6 in 10, mixed with the usual words */
+  const mk = (arr ? pool : X.all.filter(w => !f || f(w))).filter(xMarked);
+  if (!mk.length) return ord(pool).slice(0, n);
+  const m = ord(mk).slice(0, Math.max(1, Math.ceil(n * 0.6))), ids = new Set(m.map(w => w.id));
+  return xShuf(m.concat(ord(pool.filter(w => !ids.has(w.id))).slice(0, n - m.length)));
+}
+/* is this exercise word one the reader marked as unfamiliar? (its places in the range -> lemma keys, else its headword) */
+function xMarked(w){
+  if (!umCount()) return false;
+  if (!w.mk) {
+    const g = X.gram, keys = new Set();
+    if (g) for (const e of w.ex || []) if (e.i >= 0) { const k = umKeyOf((g[e.a-1] || [])[e.i]); if (k) keys.add(k); }
+    w.mk = [...keys]; w.mkb = w.heads.flatMap(h => h.split("،")).map(xNB).filter(Boolean);
+  }
+  if (w.mk.some(k => UMK[k])) return true;
+  if (w.mk.length) return false;
+  const lb = new Set(Object.keys(UMK).filter(k => k[0] === "L").map(k => xNB(k.slice(2))));
+  return w.mkb.some(h => lb.has(h));
+}
+/* mark or unmark an exercise word at its first place in the range */
+function xStar(w){
+  const e = (w.ex || []).find(x => x.i >= 0); if (!e || !X.gram) return;
+  umToggle(X.s, e.a, e.i, X.gram[e.a-1]);
 }
 
 /* --- data --- */
@@ -1588,13 +1613,15 @@ function xHome(){
       h += `<label class="setl">Word set <select id="x-set">${X.sets.map((x, i) => { const a = i * XSET + 1, kn = x.filter(w => xBox(w) >= 3).length; return `<option value="${i}"${i === X.set ? " selected" : ""}>Set ${i + 1} · words ${a}–${a + x.length - 1}${kn === x.length ? " ✓" : ""}</option>`; }).join("")}<option value="-1"${X.set < 0 ? " selected" : ""}>All ${all.length} words</option></select></label>`;
     }
   }
-  const few = act.length < 2;
+  const few = act.length < 2, nmk = all.filter(xMarked).length;
+  if (all.length) h += nmk ? `<div class="xmkline">★ ${nmk} word${nmk === 1 ? "" : "s"} you marked as unfamiliar ${nmk === 1 ? "is" : "are"} in these ayahs. ${nmk === 1 ? "It comes" : "They come"} first in every exercise, along with the other words.</div>`
+    : `<div class="xmkline muted">Tip: tap a word while reading, or ☆ in the word list, to mark it as unfamiliar. Marked words come first in the exercises.</div>`;
   h += `<div class="modes">` +
     (all.length ? md("list", "1 · Word list", `Every word of ${X.sets.length > 1 && X.set >= 0 ? "this set" : "these ayahs"}, nouns, verbs and particles, with its meaning and forms. Each word is listed once. Hide one side to test yourself.`) +
     md("cards", "2 · Flashcards", "See the word, recall it, flip, and mark “Got it” or “Again”. Missed words come back sooner. The back shows the word in its ayah.") +
     md("mean", "3 · Meaning quiz", "10 questions: Arabic to English and English to Arabic.", !few) +
     md("match", "4 · Match", "Pair 6 Arabic words with their meanings.", act.length >= 3) : "") +
-    md("fill", "5 · Fill the blank", fd ? `Complete the ayahs of the range: one word is missing and its meaning is highlighted in the translation.${fill.length ? "" : " No questions for these ayahs yet."}` : ffail ? "Questions for this surah didn't load." : "Loading the questions…", fill.length > 0) +
+    md("fill", "5 · Fill the blank", fd ? `Complete the ayahs of the range. Long ayahs have up to 5 gaps, filled one after another; the meaning of each missing word is highlighted in the translation.${fill.length ? "" : " No questions for these ayahs yet."}` : ffail ? "Questions for this surah didn't load." : "Loading the questions…", fill.length > 0) +
     (all.length ? md("forms", "6 · Plurals and verb forms", "Plural of each noun; muḍāriʿ, maṣdar and amr of each verb.", nForm >= 4) +
     md("spell", "7 · Spell it", "Read the meaning, then build the Arabic word from its letters.", nSpell >= 3) +
     md("test", "8 · Range test", "15 mixed questions on these ayahs. Your best score is saved for this range.", !few) : "") +
@@ -1612,11 +1639,6 @@ function xDistract(w, get, n, kindOnly){
     const v = get(x); if (!v || v === "—" || seen.has(v)) continue; seen.add(v); out.push(v);
   }
   return out.length >= n ? out : null;
-}
-function xClozeQ(it){
-  const q = it.q, opts = q.o.map(r => exWord(r, q.m)), ans = opts[0];
-  if (!ans || new Set(opts).size < opts.length) return null;
-  return {t: "cloze", title: "Fill in the blank", s: X.s, a: it.a, wi: q.w - 1, m: !!q.m, hl: q.hl, ch: xShuf(opts), ans, arc: true};
 }
 function xMkQ(w, types){
   types = types || ["ar2en", "en2ar", "plural", "verb"];
@@ -1640,13 +1662,50 @@ function xMkQ(w, types){
   q.w = w; q.ch = xShuf(q.ch); return q;
 }
 const XQM = {mean: ["Meaning quiz", ["ar2en", "en2ar"], 10], forms: ["Plurals and verb forms", ["plural", "verb"], 10], fill: ["Fill the blank", null, 10], test: ["Range test", null, 15]};
+/* fill the blank: one question per ayah with several gaps for long ayahs (1 up to 12 words, 2 up to 24, 3 up to 40, 4 up to 70, then 5),
+   taken from the ayah's questions in exercise/<s>.json; gaps on words marked as unfamiliar come first */
+const xGapN = n => n <= 12 ? 1 : n <= 24 ? 2 : n <= 40 ? 3 : n <= 70 ? 4 : 5;
 function xFillQs(n){
   const sets = xFillSets(); if (!sets.length) return [];
-  /* go round the ayahs so every ayah of the range is asked before one comes back */
-  const by = {}; for (const it of xShuf(sets)) (by[it.a] = by[it.a] || []).push(it);
-  const ays = xShuf(Object.keys(by)), out = [];
-  for (let round = 0; out.length < n && round < 8; round++) for (const a of ays) { if (out.length >= n) break; const it = by[a][round]; if (it) { const q = xClozeQ(it); if (q) out.push(q); } }
+  const by = {}; for (const it of sets) (by[it.a] = by[it.a] || []).push(it);
+  const isMk = it => { const g = X.gram && X.gram[it.a-1]; return !!(g && umOn(g[it.q.w - 1])); };
+  const ays = xShuf(Object.keys(by).map(Number)), mkA = a => by[a].some(isMk) ? 1 : 0;
+  ays.sort((x, y) => mkA(y) - mkA(x));
+  const used = {}, out = [];
+  for (let round = 0; out.length < n && round < 8; round++) {
+    let added = 0;
+    for (const a of ays) {
+      if (out.length >= n) break;
+      const all = by[a], u = used[a] || (used[a] = new Set());
+      const fresh = all.filter(it => !u.has(it)); if (!fresh.length) continue;
+      const k = Math.min(all.length, xGapN(surahOf(X.s).v[a-1][0].split(" ").length));
+      const pickFrom = arr => { const m = xShuf(arr.filter(isMk)), o = xShuf(arr.filter(it => !isMk(it))); return m.concat(o); };
+      let ch = pickFrom(fresh).slice(0, k);
+      if (ch.length < k) ch = ch.concat(pickFrom(all.filter(it => !ch.includes(it))).slice(0, k - ch.length));
+      const m = ch.some(it => it.q.m), gaps = [], seen = new Set();
+      for (const it of ch.sort((x, y) => x.q.w - y.q.w)) {
+        u.add(it);
+        if (seen.has(it.q.w)) continue;
+        const opts = it.q.o.map(r => exWord(r, m)), ans = opts[0];
+        if (!ans || new Set(opts).size < opts.length) continue;
+        seen.add(it.q.w); gaps.push({wi: it.q.w - 1, hl: it.q.hl, ch: xShuf(opts), ans});
+      }
+      if (gaps.length) { out.push({t: "cloze", title: "Fill in the blank", s: X.s, a, m, gaps, g: 0}); added++; }
+    }
+    if (!added) break;
+  }
   return out;
+}
+/* the ayah with its gaps: answered gaps green or red, the current one marked */
+function xAyahGaps(q){
+  const t = exTok(q.s, q.a, q.m), ok = surahOf(q.s).v[q.a-1][0].split(" ").length === t.length || q.m, at = {};
+  q.gaps.forEach((gp, n) => { at[gp.wi] = n; });
+  return t.map((w, k) => {
+    const n = at[k]; if (n === undefined || !ok) return esc(w);
+    const gp = q.gaps[n], num = q.gaps.length > 1 ? `<sup class="xgn">${n + 1}</sup>` : "";
+    if (gp.pick !== undefined) return `<span class="xgap ${gp.ch[gp.pick] === gp.ans ? "ok" : "no"}">${esc(w)}</span>`;
+    return `${num}<span class="xblank${n === q.g ? " cur" : ""}">${esc(w)}</span>`;
+  }).join(" ") + ` <span class="end">﴿${arNum(q.a)}﴾</span>`;
 }
 function xStartQuiz(m){
   const cfg = XQM[m]; let qs;
@@ -1655,15 +1714,23 @@ function xStartQuiz(m){
     const cl = xFillQs(Math.min(5, Math.max(2, Math.round(X.pool.length / 4))));
     qs = xShuf(cl.concat(xWeighted(15 - cl.length).map(w => xMkQ(w))));
   } else {
-    let arr = X.pool; if (m === "forms") arr = arr.filter(xHasForms);
-    qs = xWeighted(cfg[2], arr).map(w => xMkQ(w, cfg[1]));
+    qs = xWeighted(cfg[2], null, m === "forms" ? xHasForms : null).map(w => xMkQ(w, cfg[1]));
   }
   X.view = "quiz"; X.mode = m; X.qs = qs; X.i = 0; X.score = 0; X.miss = []; X.fmiss = [];
 }
 function xQuiz(){
-  const q = X.qs[X.i], n = X.qs.length, done = q.pick !== undefined;
+  const q = X.qs[X.i], n = X.qs.length, done = q.t === "cloze" ? q.g >= q.gaps.length : q.pick !== undefined;
   let h = xHead(XQM[X.mode][0], `${X.i + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.i / n)}%"></i></div><div class="q"><div class="qt">${esc(q.title)}${q.t === "cloze" ? ` · ayah ${q.s}:${q.a}` : ""}</div>`;
-  if (q.t === "cloze") h += `<div class="qa ln" lang="ar" dir="rtl">${xAyahHTML(q.s, q.a, q.wi, !done, q.m)}</div><div class="xtr" ${trAttrs()}>${xTrHTML(q.s, q.a, q.hl)}</div>`;
+  if (q.t === "cloze") {
+    const G = q.gaps.length, cur = q.gaps[q.g], last = q.gaps[q.g - 1];
+    h += `<div class="qa ln" lang="ar" dir="rtl">${xAyahGaps(q)}</div><div class="xtr" ${trAttrs()}>${xTrHTML(q.s, q.a, (cur || last).hl)}</div>`;
+    if (cur && G > 1) h += `<div class="hint">Gap ${q.g + 1} of ${G}</div>`;
+    if (cur) h += `<div class="ch">` + cur.ch.map((c, k) => `<button type="button" data-xa="${k}" class="xar" lang="ar">${esc(c)}</button>`).join("") + `</div>`;
+    if (last) { const lok = last.ch[last.pick] === last.ans; h += `<div class="fb">${G > 1 ? `Gap ${q.g}: ` : ""}${lok ? "Correct" : `Correct answer: <span class="xar" lang="ar">${esc(last.ans)}</span>`}</div>`; }
+    if (done && G > 1) { const r = q.gaps.filter(gp => gp.ch[gp.pick] === gp.ans).length; h += `<div class="hint">${r} of ${G} gaps right in this ayah</div>`; }
+    h += `</div>${done ? `<button type="button" class="go" data-xnext>${X.i === n - 1 ? "Finish" : "Next"}</button>` : ""}`;
+    return h;
+  }
   if (q.ar) h += `<div class="qa" lang="ar" dir="rtl">${esc(q.ar)}</div>`;
   if (q.sub) h += `<div class="hint">${esc(q.sub)}</div>`;
   if (q.en) h += `<div class="qe">${esc(q.en)}</div>`;
@@ -1676,7 +1743,13 @@ function xQuiz(){
   return h;
 }
 function xAnswer(k){
-  const q = X.qs[X.i]; if (q.pick !== undefined) return; q.pick = k;
+  const q = X.qs[X.i];
+  if (q.t === "cloze") {
+    const gp = q.gaps[q.g]; if (!gp) return; gp.pick = k;
+    if (gp.ch[k] === gp.ans) X.score++; else X.fmiss.push({s: q.s, a: q.a, ans: gp.ans});
+    q.g++; return;
+  }
+  if (q.pick !== undefined) return; q.pick = k;
   const ok = q.ch[k] === q.ans;
   if (q.w) xMark(q.w, ok);
   if (ok) X.score++; else if (q.w) X.miss.push(q.w); else X.fmiss.push(q);
@@ -1688,7 +1761,7 @@ function xMissList(miss, fmiss){
   return h;
 }
 function xQuizEnd(){
-  const n = X.qs.length, pc = Math.round(100 * X.score / n);
+  const n = X.qs.reduce((t, q) => t + (q.t === "cloze" ? q.gaps.length : 1), 0), pc = Math.round(100 * X.score / n);
   let extra = "";
   if (X.mode === "test") {
     const nb = XBEST[X.key] === undefined || pc > XBEST[X.key]; if (nb) { XBEST[X.key] = pc; xSave("aba.x.best", XBEST); }
@@ -1707,9 +1780,10 @@ function xList(){
   const hd = X.hide || "none";
   let h = xHead("Word list", `${X.pool.length} words`) + `<div class="seg wl" role="group">` + [["none", "Show all"], ["m", "Hide meanings"], ["a", "Hide Arabic"]].map(o => `<button type="button" data-xwl="${o[0]}" aria-pressed="${hd === o[0]}">${o[1]}</button>`).join("") + `</div>`;
   if (hd !== "none") h += `<div class="hint" style="text-align:left">Say the hidden side to yourself, then tap the row to check.</div>`;
+  h += `<div class="hint" style="text-align:left">Tap ☆ to mark a word as unfamiliar. Marked words come first in every exercise.</div>`;
   h += `<div class="wtab">` + X.pool.map((w, i) => {
-    const r = X.rv && X.rv[i], bk = xBox(w) >= 3;
-    return `<div class="wr" data-xwr="${i}"><div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${xKind(w)}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
+    const r = X.rv && X.rv[i], bk = xBox(w) >= 3, mk = xMarked(w), can = X.gram && (w.ex || []).some(e => e.i >= 0);
+    return `<div class="wr${mk ? " xmkd" : ""}" data-xwr="${i}">${can ? `<button type="button" class="xstar" data-xstar="${i}" aria-pressed="${mk}" title="${mk ? "Unmark" : "Mark as unfamiliar"}" aria-label="${mk ? "Unmark" : "Mark as unfamiliar"}">${mk ? "★" : "☆"}</button>` : `<span class="xstar"></span>`}<div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${xKind(w)}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
   }).join("") + `</div><button type="button" class="go" data-xm="cards">Practise these with flashcards</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
   return h;
 }
@@ -1775,7 +1849,7 @@ function xTurn(){
 }
 
 /* --- spell it --- */
-function xStartSpell(){ X.view = "spell"; X.sp = xWeighted(40, X.pool.filter(xSpellable)).slice(0, 8); X.si = 0; X.score = 0; X.miss = []; xSpellNew(); }
+function xStartSpell(){ X.view = "spell"; X.sp = xWeighted(8, null, xSpellable); X.si = 0; X.score = 0; X.miss = []; xSpellNew(); }
 function xSpellNew(){
   const w = X.sp[X.si], L = xLetters(w.a), id = L.map((x, i) => i); let t, g = 0;
   do { t = xShuf(id); g++; } while (g < 12 && t.map(i => L[i]).join("") === L.join(""));
@@ -2207,6 +2281,7 @@ document.addEventListener("click", ev => {
   if ((b = c("[data-xmr]"))) { xMatchTap("r", +b.dataset.xmr); return done(true); }
   if ((b = c("[data-xk]"))) { const ok = b.dataset.xk === "1"; xMark(X.deck[X.ci], ok); if (ok) X.know++; X.ci++; X.flip = false; X.fresh = true; return done(true); }
   if ((b = c("[data-xwl]"))) { X.hide = b.dataset.xwl; X.rv = {}; return done(true); }
+  if ((b = c("[data-xstar]"))) { const w = X.pool[+b.dataset.xstar]; if (w) xStar(w); return done(true); }
   if ((b = c("[data-xwr]")) && X.hide !== "none" && !c(".reflink")) { const i = +b.dataset.xwr; X.rv[i] = !X.rv[i]; return done(true); }
   if ((b = c("[data-xtl]")) && !b.disabled) { xSpellTap(+b.dataset.xtl); return done(true); }
   if (c("[data-xsundo]")) { const s = X.sw, x = s.pick.pop(); if (x !== undefined) delete s.used[x]; s.fb = ""; return done(true); }
@@ -4196,6 +4271,32 @@ function watchIrab(s){
 const irabOf = (s,a) => (S.irab.s === s ? S.irab.map[a] : null);
 
 
+
+/* ---------- unfamiliar words: marked while reading (tap a word, "Mark as unfamiliar") or in the Exercise word list.
+   Kept on this device (localStorage "aba.umark"), one entry per lemma, so every form of the word counts.
+   The Exercise tab puts marked words first; with nothing marked it works as before. ---------- */
+const UMK = (() => { try { const v = JSON.parse(store.get("aba.umark") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } })();
+const umNH = w => String(w || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/ٱ/g, "ا");
+function umKeyOf(w){ /* a grammar word -> lemma key */
+  if (!w || !w[2]) return "";
+  const st = w[2].filter(x => !/PREF|SUFF/.test(x[2] || ""));
+  for (const seg of st) { const m = String(seg[2] || "").match(/LEM:([^|]+)/); if (m) return "L:" + m[1]; }
+  const sf = umNH(st.map(x => x[0]).join("")); return sf ? "S:" + sf : "";
+}
+const umCount = () => Object.keys(UMK).length;
+const umOn = w => { const k = umKeyOf(w); return !!(k && UMK[k]); };
+function umToggle(s, a, j, words){
+  const ws = words || (FW[s] && FW[s][a-1]), w = ws && ws[j], k = umKeyOf(w); if (!k) return false;
+  if (UMK[k]) { delete UMK[k]; toast("Unmarked"); }
+  else { UMK[k] = {s, a, w: j + 1, word: w[2].map(x => x[0]).join(""), gloss: String(w[1] || "").slice(0, 120), t: Date.now()}; toast("Marked as unfamiliar. The exercises will put it first."); }
+  store.set("aba.umark", JSON.stringify(UMK));
+  umRefreshTokens();
+  if (typeof X !== "undefined" && X) X.mkv = (X.mkv || 0) + 1;
+  return !!UMK[k];
+}
+function umRefreshTokens(){
+  document.querySelectorAll(".wtok[data-wtok]").forEach(el => { const [s, a, j] = el.dataset.wtok.split(":").map(Number); const ws = FW[s] && FW[s][a-1]; el.classList.toggle("umk", !!(ws && umOn(ws[j]))); });
+}
 /* ---------- tap a word in the ayah: flash card (meaning, root, forms), kept apart from the grammar panel ---------- */
 const FW = {}, FWP = {};
 function ensureFW(s){
@@ -4224,7 +4325,8 @@ function arTokHTML(s, a, text){
       i0 = i1;
     }
   }
-  return parts.map((t, i) => map.has(i) ? `<span class="wtok" role="button" tabindex="0" data-wtok="${s}:${a}:${map.get(i)}">${esc(t)}</span>` : esc(t)).join("");
+  const um = umCount() > 0;
+  return parts.map((t, i) => map.has(i) ? `<span class="wtok${um && umOn(words[map.get(i)]) ? " umk" : ""}" role="button" tabindex="0" data-wtok="${s}:${a}:${map.get(i)}">${esc(t)}</span>` : esc(t)).join("");
 }
 function openWordCard(s, a, j){
   if (M && M.min) {
@@ -4257,6 +4359,7 @@ function drawWordCard(){
       <button type="button" class="btn ghost small" data-m="flash-go" data-v="-1" aria-label="Previous word" ${j===0?"disabled":""}>‹</button>
       <button type="button" class="btn ghost small" data-m="flash-go" data-v="1" aria-label="Next word" ${j===ws.length-1?"disabled":""}>›</button></div>
     <button type="button" class="flash-word" data-m="close" lang="ar" dir="rtl" title="Tap to return to the ayah">${ds.map(segHTML).join("")}</button>
+    <div style="text-align:center">${(() => { const on = umOn(w); return `<button type="button" class="btn small${on ? " umon" : ""}" data-umark="${s}:${a}:${j}" aria-pressed="${on}" title="Marked words come first in the Exercise tab">${on ? "★ Unfamiliar · tap to unmark" : "☆ Mark as unfamiliar"}</button>`; })()}</div>
     <div class="gw-mean" style="text-align:center;margin:0"><i>${esc(w[0])}</i> · <b>${topBn ? `<span lang="bn">${esc(topBn)}</span>` : esc(w[1])}</b></div>
     ${gBn && lBn && gBn !== lBn ? bnMeaning(stem) : ""}
     ${stem ? `<div class="gseg-d" style="text-align:center">${esc(bnG(stem.en))}${stem.enDesc ? " · " + esc(bnG(stem.enDesc)) : ""}${stem.root ? ` · ${lb("Root")} <span class="gar" lang="ar" dir="rtl">${esc(spaced(stem.root))}</span>` : ""}${stem.lem ? ` · ${lb("Lemma")} <span class="gar" lang="ar" dir="rtl">${esc(stem.lem)}</span>` : ""}</div>` : ""}
@@ -6280,6 +6383,7 @@ document.addEventListener("click", async (ev) => {
   if (d.toggle) { S.open.has(d.toggle) ? S.open.delete(d.toggle) : S.open.add(d.toggle); return render(); }
   if (d.morph) { const [ms, ma, mj] = d.morph.split(":").map(Number); if (FL) closeFlash(); return openMorph(ms + ":" + ma, mj === undefined || isNaN(mj) ? null : mj); }
   if (d.flag) { const [fs, fa, fj] = d.flag.split(":").map(Number); if (FL) closeFlash(); return openFlag(fs, fa, fj); }
+  if (d.umark) { const [us, ua, uj] = d.umark.split(":").map(Number); umToggle(us, ua, uj); if ((FL || M) && (FL || M).type === "flash") drawWordCard(); return; }
   if (d.flaglist !== undefined) return openFlagList();
   if (d.syncopen !== undefined) return openSync();
   if (d.mpmove !== undefined) return openMpMove();
