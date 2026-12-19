@@ -270,7 +270,7 @@ mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
 #xw .setl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:14px;color:var(--muted)}
 #xw .setl select{flex:1;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 #xw .wtab{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
-#xw .wr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+#xw .wr{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
 #xw .wr:first-child{border-top:0}
 #xw .wa{font-family:var(--f-quran);font-size:calc(var(--xar) - 4px);line-height:1.7;direction:rtl;text-align:right;order:2}
 #xw .wa small{display:block;font-size:17px;color:var(--muted)}
@@ -380,6 +380,7 @@ mark.hl{background:#FFE066;color:#1B2427;padding:0 .15em;border-radius:3px}
 #xw .xrl{font-size:15px;margin:4px 0 12px}
 #xw .xtr{font-size:15px;line-height:1.55;margin:8px 0 2px;color:var(--ink)}
 #xw .xtr .muted{color:var(--muted)}
+#xw .xstar{border:0;background:none;font-size:20px;line-height:1;color:#c98a00;padding:2px 6px;align-self:center}#xw .wr.xmkd{background:rgba(255,196,0,.12)}#xw .xmkline{font-size:14px;margin:4px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(255,196,0,.14)}#xw .xmkline.muted{background:none;padding:0 2px}#xw .xblank.cur{border-bottom-color:#e0a000;background:rgba(255,224,102,.35)}#xw .xgap{border-radius:4px;padding:0 2px}#xw .xgap.ok{background:var(--xok);color:var(--xokt)}#xw .xgap.no{background:var(--xno);color:var(--xnot)}#xw .xgn{font-size:12px;color:var(--accent);font-family:system-ui,sans-serif;margin:0 1px}
 #xw mark.xmk{background:#FFE066;color:#1a1a1a;border-radius:4px;padding:0 2px}
 #xw .xblank{display:inline-block;min-width:3em;border-bottom:3px solid var(--accent);color:transparent;user-select:none}
 #xw .qa .end,#xw .wln .end{font-family:"Scheherazade New",var(--f-quran);font-size:.85em;color:var(--muted)}
@@ -584,7 +585,7 @@ h3[lang="ur"],h3[lang="ar"]{font-family:inherit}
 .gf-r .gar{font:17px/1.7 var(--f-ar)}
 .gf-p{margin-inline-end:6px;opacity:.6}.gf-p.q{opacity:1}.gf-p.q::after{content:" ●";font-size:8px;color:var(--accent)}
 .gf-n{font-size:11.5px;color:var(--muted);margin-top:2px}
-.wtok{cursor:pointer;border-radius:5px}.wtok:hover,.wtok:focus-visible{background:var(--sunk)}
+.wtok{cursor:pointer;border-radius:5px}.wtok.umk{background:rgba(255,196,0,.22);text-decoration:underline dotted #c98a00;text-decoration-thickness:2px;text-underline-offset:7px}.btn.umon{background:#FFE066;color:#1a1a1a;border-color:#e0b800}.wtok:hover,.wtok:focus-visible{background:var(--sunk)}
 .dialog.flash{max-width:440px}
 .flash-word{border:0;background:var(--sunk);border-radius:10px;font:46px/1.9 var(--f-quran);cursor:pointer;padding:4px 10px;text-align:center}
 .gseg-rel{font:14px/1.6 var(--f-ar);color:var(--accent);margin-top:2px}
@@ -798,8 +799,12 @@ function bmAgo(t){ const m = Math.round((Date.now() - t) / 60000); if (m < 2) re
 const BM_SVG = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" fill="currentColor" fill-opacity="var(--bmfill,0)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 function bmToggle(ref){
   const [s, a] = ref.split(":").map(Number), cur = bmGet();
-  if (cur && cur.s === s && cur.a === a) { store.set("aba.bm", ""); toast("Bookmark removed"); }
+  if (cur && cur.s === s && cur.a === a) { store.set("aba.bm", ""); store.set("aba.bm.del", String(Date.now())); toast("Bookmark removed"); }
   else { store.set("aba.bm", JSON.stringify({s, a, t: Date.now()})); toast(`Bookmarked ${s}:${a} as your last read`); }
+  bmRefresh();
+  if (typeof syncSoon === "function") syncSoon();
+}
+function bmRefresh(){
   const b = bmGet();
   document.querySelectorAll(".bm").forEach(el => { const on = !!b && el.dataset.bm === `${b.s}:${b.a}`; el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on)); });
   const tb = document.getElementById("bm-go"); if (tb) tb.outerHTML = bmGoBtn();
@@ -1408,10 +1413,34 @@ const XDAY = 864e5, XINT = [0, XDAY, 2*XDAY, 4*XDAY, 8*XDAY, 16*XDAY];
 function xShuf(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const xBox = w => XB[w.id] || 0;
 function xMark(w, ok){ const b = ok ? Math.min(5, (XB[w.id] || 0) + 1) : 0; XB[w.id] = b; XDUE[w.id] = Date.now() + XINT[b]; xSave("aba.x.box", XB); xSave("aba.x.due", XDUE); }
-function xWeighted(n, arr){
+function xWeighted(n, arr, f){
   const now = Date.now();
   const pri = w => !(w.id in XB) ? 2 : (XDUE[w.id] || 0) <= now ? (XB[w.id] === 0 ? 0 : 1) : 3 + XB[w.id];
-  return xShuf(arr || X.pool).sort((x, y) => pri(x) - pri(y)).slice(0, n);
+  const ord = a => xShuf(a).sort((x, y) => pri(x) - pri(y));
+  const pool = (arr || X.pool).filter(w => !f || f(w));
+  /* words marked as unfamiliar come first (from the whole range), up to 6 in 10, mixed with the usual words */
+  const mk = (arr ? pool : X.all.filter(w => !f || f(w))).filter(xMarked);
+  if (!mk.length) return ord(pool).slice(0, n);
+  const m = ord(mk).slice(0, Math.max(1, Math.ceil(n * 0.6))), ids = new Set(m.map(w => w.id));
+  return xShuf(m.concat(ord(pool.filter(w => !ids.has(w.id))).slice(0, n - m.length)));
+}
+/* is this exercise word one the reader marked as unfamiliar? (its places in the range -> lemma keys, else its headword) */
+function xMarked(w){
+  if (!umCount()) return false;
+  if (!w.mk) {
+    const g = X.gram, keys = new Set();
+    if (g) for (const e of w.ex || []) if (e.i >= 0) { const k = umKeyOf((g[e.a-1] || [])[e.i]); if (k) keys.add(k); }
+    w.mk = [...keys]; w.mkb = w.heads.flatMap(h => h.split("،")).map(xNB).filter(Boolean);
+  }
+  if (w.mk.some(k => UMK[k])) return true;
+  if (w.mk.length) return false;
+  const lb = new Set(Object.keys(UMK).filter(k => k[0] === "L").map(k => xNB(k.slice(2))));
+  return w.mkb.some(h => lb.has(h));
+}
+/* mark or unmark an exercise word at its first place in the range */
+function xStar(w){
+  const e = (w.ex || []).find(x => x.i >= 0); if (!e || !X.gram) return;
+  umToggle(X.s, e.a, e.i, X.gram[e.a-1]);
 }
 
 /* --- data --- */
@@ -1603,13 +1632,15 @@ function xHome(){
       h += `<label class="setl">Word set <select id="x-set">${X.sets.map((x, i) => { const a = i * XSET + 1, kn = x.filter(w => xBox(w) >= 3).length; return `<option value="${i}"${i === X.set ? " selected" : ""}>Set ${i + 1} · words ${a}–${a + x.length - 1}${kn === x.length ? " ✓" : ""}</option>`; }).join("")}<option value="-1"${X.set < 0 ? " selected" : ""}>All ${all.length} words</option></select></label>`;
     }
   }
-  const few = act.length < 2;
+  const few = act.length < 2, nmk = all.filter(xMarked).length;
+  if (all.length) h += nmk ? `<div class="xmkline">★ ${nmk} word${nmk === 1 ? "" : "s"} you marked as unfamiliar ${nmk === 1 ? "is" : "are"} in these ayahs. ${nmk === 1 ? "It comes" : "They come"} first in every exercise, along with the other words.</div>`
+    : `<div class="xmkline muted">Tip: tap a word while reading, or ☆ in the word list, to mark it as unfamiliar. Marked words come first in the exercises.</div>`;
   h += `<div class="modes">` +
     (all.length ? md("list", "1 · Word list", `Every word of ${X.sets.length > 1 && X.set >= 0 ? "this set" : "these ayahs"}, nouns, verbs and particles, with its meaning and forms. Each word is listed once. Hide one side to test yourself.`) +
     md("cards", "2 · Flashcards", "See the word, recall it, flip, and mark “Got it” or “Again”. Missed words come back sooner. The back shows the word in its ayah.") +
     md("mean", "3 · Meaning quiz", "10 questions: Arabic to English and English to Arabic.", !few) +
     md("match", "4 · Match", "Pair 6 Arabic words with their meanings.", act.length >= 3) : "") +
-    md("fill", "5 · Fill the blank", fd ? `Complete the ayahs of the range: one word is missing and its meaning is highlighted in the translation.${fill.length ? "" : " No questions for these ayahs yet."}` : ffail ? "Questions for this surah didn't load." : "Loading the questions…", fill.length > 0) +
+    md("fill", "5 · Fill the blank", fd ? `Complete the ayahs of the range. Long ayahs have up to 5 gaps, filled one after another; the meaning of each missing word is highlighted in the translation.${fill.length ? "" : " No questions for these ayahs yet."}` : ffail ? "Questions for this surah didn't load." : "Loading the questions…", fill.length > 0) +
     (all.length ? md("forms", "6 · Plurals and verb forms", "Plural of each noun; muḍāriʿ, maṣdar and amr of each verb.", nForm >= 4) +
     md("spell", "7 · Spell it", "Read the meaning, then build the Arabic word from its letters.", nSpell >= 3) +
     md("test", "8 · Range test", "15 mixed questions on these ayahs. Your best score is saved for this range.", !few) : "") +
@@ -1627,11 +1658,6 @@ function xDistract(w, get, n, kindOnly){
     const v = get(x); if (!v || v === "—" || seen.has(v)) continue; seen.add(v); out.push(v);
   }
   return out.length >= n ? out : null;
-}
-function xClozeQ(it){
-  const q = it.q, opts = q.o.map(r => exWord(r, q.m)), ans = opts[0];
-  if (!ans || new Set(opts).size < opts.length) return null;
-  return {t: "cloze", title: "Fill in the blank", s: X.s, a: it.a, wi: q.w - 1, m: !!q.m, hl: q.hl, ch: xShuf(opts), ans, arc: true};
 }
 function xMkQ(w, types){
   types = types || ["ar2en", "en2ar", "plural", "verb"];
@@ -1655,13 +1681,50 @@ function xMkQ(w, types){
   q.w = w; q.ch = xShuf(q.ch); return q;
 }
 const XQM = {mean: ["Meaning quiz", ["ar2en", "en2ar"], 10], forms: ["Plurals and verb forms", ["plural", "verb"], 10], fill: ["Fill the blank", null, 10], test: ["Range test", null, 15]};
+/* fill the blank: one question per ayah with several gaps for long ayahs (1 up to 12 words, 2 up to 24, 3 up to 40, 4 up to 70, then 5),
+   taken from the ayah's questions in exercise/<s>.json; gaps on words marked as unfamiliar come first */
+const xGapN = n => n <= 12 ? 1 : n <= 24 ? 2 : n <= 40 ? 3 : n <= 70 ? 4 : 5;
 function xFillQs(n){
   const sets = xFillSets(); if (!sets.length) return [];
-  /* go round the ayahs so every ayah of the range is asked before one comes back */
-  const by = {}; for (const it of xShuf(sets)) (by[it.a] = by[it.a] || []).push(it);
-  const ays = xShuf(Object.keys(by)), out = [];
-  for (let round = 0; out.length < n && round < 8; round++) for (const a of ays) { if (out.length >= n) break; const it = by[a][round]; if (it) { const q = xClozeQ(it); if (q) out.push(q); } }
+  const by = {}; for (const it of sets) (by[it.a] = by[it.a] || []).push(it);
+  const isMk = it => { const g = X.gram && X.gram[it.a-1]; return !!(g && umOn(g[it.q.w - 1])); };
+  const ays = xShuf(Object.keys(by).map(Number)), mkA = a => by[a].some(isMk) ? 1 : 0;
+  ays.sort((x, y) => mkA(y) - mkA(x));
+  const used = {}, out = [];
+  for (let round = 0; out.length < n && round < 8; round++) {
+    let added = 0;
+    for (const a of ays) {
+      if (out.length >= n) break;
+      const all = by[a], u = used[a] || (used[a] = new Set());
+      const fresh = all.filter(it => !u.has(it)); if (!fresh.length) continue;
+      const k = Math.min(all.length, xGapN(surahOf(X.s).v[a-1][0].split(" ").length));
+      const pickFrom = arr => { const m = xShuf(arr.filter(isMk)), o = xShuf(arr.filter(it => !isMk(it))); return m.concat(o); };
+      let ch = pickFrom(fresh).slice(0, k);
+      if (ch.length < k) ch = ch.concat(pickFrom(all.filter(it => !ch.includes(it))).slice(0, k - ch.length));
+      const m = ch.some(it => it.q.m), gaps = [], seen = new Set();
+      for (const it of ch.sort((x, y) => x.q.w - y.q.w)) {
+        u.add(it);
+        if (seen.has(it.q.w)) continue;
+        const opts = it.q.o.map(r => exWord(r, m)), ans = opts[0];
+        if (!ans || new Set(opts).size < opts.length) continue;
+        seen.add(it.q.w); gaps.push({wi: it.q.w - 1, hl: it.q.hl, ch: xShuf(opts), ans});
+      }
+      if (gaps.length) { out.push({t: "cloze", title: "Fill in the blank", s: X.s, a, m, gaps, g: 0}); added++; }
+    }
+    if (!added) break;
+  }
   return out;
+}
+/* the ayah with its gaps: answered gaps green or red, the current one marked */
+function xAyahGaps(q){
+  const t = exTok(q.s, q.a, q.m), ok = surahOf(q.s).v[q.a-1][0].split(" ").length === t.length || q.m, at = {};
+  q.gaps.forEach((gp, n) => { at[gp.wi] = n; });
+  return t.map((w, k) => {
+    const n = at[k]; if (n === undefined || !ok) return esc(w);
+    const gp = q.gaps[n], num = q.gaps.length > 1 ? `<sup class="xgn">${n + 1}</sup>` : "";
+    if (gp.pick !== undefined) return `<span class="xgap ${gp.ch[gp.pick] === gp.ans ? "ok" : "no"}">${esc(w)}</span>`;
+    return `${num}<span class="xblank${n === q.g ? " cur" : ""}">${esc(w)}</span>`;
+  }).join(" ") + ` <span class="end">﴿${arNum(q.a)}﴾</span>`;
 }
 function xStartQuiz(m){
   const cfg = XQM[m]; let qs;
@@ -1670,15 +1733,23 @@ function xStartQuiz(m){
     const cl = xFillQs(Math.min(5, Math.max(2, Math.round(X.pool.length / 4))));
     qs = xShuf(cl.concat(xWeighted(15 - cl.length).map(w => xMkQ(w))));
   } else {
-    let arr = X.pool; if (m === "forms") arr = arr.filter(xHasForms);
-    qs = xWeighted(cfg[2], arr).map(w => xMkQ(w, cfg[1]));
+    qs = xWeighted(cfg[2], null, m === "forms" ? xHasForms : null).map(w => xMkQ(w, cfg[1]));
   }
   X.view = "quiz"; X.mode = m; X.qs = qs; X.i = 0; X.score = 0; X.miss = []; X.fmiss = [];
 }
 function xQuiz(){
-  const q = X.qs[X.i], n = X.qs.length, done = q.pick !== undefined;
+  const q = X.qs[X.i], n = X.qs.length, done = q.t === "cloze" ? q.g >= q.gaps.length : q.pick !== undefined;
   let h = xHead(XQM[X.mode][0], `${X.i + 1} of ${n}`) + `<div class="bar2"><i style="width:${Math.round(100 * X.i / n)}%"></i></div><div class="q"><div class="qt">${esc(q.title)}${q.t === "cloze" ? ` · ayah ${q.s}:${q.a}` : ""}</div>`;
-  if (q.t === "cloze") h += `<div class="qa ln" lang="ar" dir="rtl">${xAyahHTML(q.s, q.a, q.wi, !done, q.m)}</div><div class="xtr" ${trAttrs()}>${xTrHTML(q.s, q.a, q.hl)}</div>`;
+  if (q.t === "cloze") {
+    const G = q.gaps.length, cur = q.gaps[q.g], last = q.gaps[q.g - 1];
+    h += `<div class="qa ln" lang="ar" dir="rtl">${xAyahGaps(q)}</div><div class="xtr" ${trAttrs()}>${xTrHTML(q.s, q.a, (cur || last).hl)}</div>`;
+    if (cur && G > 1) h += `<div class="hint">Gap ${q.g + 1} of ${G}</div>`;
+    if (cur) h += `<div class="ch">` + cur.ch.map((c, k) => `<button type="button" data-xa="${k}" class="xar" lang="ar">${esc(c)}</button>`).join("") + `</div>`;
+    if (last) { const lok = last.ch[last.pick] === last.ans; h += `<div class="fb">${G > 1 ? `Gap ${q.g}: ` : ""}${lok ? "Correct" : `Correct answer: <span class="xar" lang="ar">${esc(last.ans)}</span>`}</div>`; }
+    if (done && G > 1) { const r = q.gaps.filter(gp => gp.ch[gp.pick] === gp.ans).length; h += `<div class="hint">${r} of ${G} gaps right in this ayah</div>`; }
+    h += `</div>${done ? `<button type="button" class="go" data-xnext>${X.i === n - 1 ? "Finish" : "Next"}</button>` : ""}`;
+    return h;
+  }
   if (q.ar) h += `<div class="qa" lang="ar" dir="rtl">${esc(q.ar)}</div>`;
   if (q.sub) h += `<div class="hint">${esc(q.sub)}</div>`;
   if (q.en) h += `<div class="qe">${esc(q.en)}</div>`;
@@ -1691,7 +1762,13 @@ function xQuiz(){
   return h;
 }
 function xAnswer(k){
-  const q = X.qs[X.i]; if (q.pick !== undefined) return; q.pick = k;
+  const q = X.qs[X.i];
+  if (q.t === "cloze") {
+    const gp = q.gaps[q.g]; if (!gp) return; gp.pick = k;
+    if (gp.ch[k] === gp.ans) X.score++; else X.fmiss.push({s: q.s, a: q.a, ans: gp.ans});
+    q.g++; return;
+  }
+  if (q.pick !== undefined) return; q.pick = k;
   const ok = q.ch[k] === q.ans;
   if (q.w) xMark(q.w, ok);
   if (ok) X.score++; else if (q.w) X.miss.push(q.w); else X.fmiss.push(q);
@@ -1703,7 +1780,7 @@ function xMissList(miss, fmiss){
   return h;
 }
 function xQuizEnd(){
-  const n = X.qs.length, pc = Math.round(100 * X.score / n);
+  const n = X.qs.reduce((t, q) => t + (q.t === "cloze" ? q.gaps.length : 1), 0), pc = Math.round(100 * X.score / n);
   let extra = "";
   if (X.mode === "test") {
     const nb = XBEST[X.key] === undefined || pc > XBEST[X.key]; if (nb) { XBEST[X.key] = pc; xSave("aba.x.best", XBEST); }
@@ -1722,9 +1799,10 @@ function xList(){
   const hd = X.hide || "none";
   let h = xHead("Word list", `${X.pool.length} words`) + `<div class="seg wl" role="group">` + [["none", "Show all"], ["m", "Hide meanings"], ["a", "Hide Arabic"]].map(o => `<button type="button" data-xwl="${o[0]}" aria-pressed="${hd === o[0]}">${o[1]}</button>`).join("") + `</div>`;
   if (hd !== "none") h += `<div class="hint" style="text-align:left">Say the hidden side to yourself, then tap the row to check.</div>`;
+  h += `<div class="hint" style="text-align:left">Tap ☆ to mark a word as unfamiliar. Marked words come first in every exercise.</div>`;
   h += `<div class="wtab">` + X.pool.map((w, i) => {
-    const r = X.rv && X.rv[i], bk = xBox(w) >= 3;
-    return `<div class="wr" data-xwr="${i}"><div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${xKind(w)}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
+    const r = X.rv && X.rv[i], bk = xBox(w) >= 3, mk = xMarked(w), can = X.gram && (w.ex || []).some(e => e.i >= 0);
+    return `<div class="wr${mk ? " xmkd" : ""}" data-xwr="${i}">${can ? `<button type="button" class="xstar" data-xstar="${i}" aria-pressed="${mk}" title="${mk ? "Unmark" : "Mark as unfamiliar"}" aria-label="${mk ? "Unmark" : "Mark as unfamiliar"}">${mk ? "★" : "☆"}</button>` : `<span class="xstar"></span>`}<div class="wa${hd === "a" && !r ? " hid" : ""}" lang="ar" dir="rtl">${esc(w.a)}<small lang="ar" dir="rtl">${xFormsOf(w)}</small></div><div class="wm${hd === "m" && !r ? " hid" : ""}">${esc(w.m)}<small>${xKind(w)}${bk ? " · known" : ""} · ayah ${w.ay.slice(0, 6).map(a => `<button type="button" class="reflink" data-go="${X.s}:${a}">${a}</button>`).join(", ")}${w.ay.length > 6 ? "…" : ""}</small></div></div>`;
   }).join("") + `</div><button type="button" class="go" data-xm="cards">Practise these with flashcards</button><button type="button" class="go sec" data-xgo="home">Back to the exercises</button>`;
   return h;
 }
@@ -1790,7 +1868,7 @@ function xTurn(){
 }
 
 /* --- spell it --- */
-function xStartSpell(){ X.view = "spell"; X.sp = xWeighted(40, X.pool.filter(xSpellable)).slice(0, 8); X.si = 0; X.score = 0; X.miss = []; xSpellNew(); }
+function xStartSpell(){ X.view = "spell"; X.sp = xWeighted(8, null, xSpellable); X.si = 0; X.score = 0; X.miss = []; xSpellNew(); }
 function xSpellNew(){
   const w = X.sp[X.si], L = xLetters(w.a), id = L.map((x, i) => i); let t, g = 0;
   do { t = xShuf(id); g++; } while (g < 12 && t.map(i => L[i]).join("") === L.join(""));
@@ -2222,6 +2300,7 @@ document.addEventListener("click", ev => {
   if ((b = c("[data-xmr]"))) { xMatchTap("r", +b.dataset.xmr); return done(true); }
   if ((b = c("[data-xk]"))) { const ok = b.dataset.xk === "1"; xMark(X.deck[X.ci], ok); if (ok) X.know++; X.ci++; X.flip = false; X.fresh = true; return done(true); }
   if ((b = c("[data-xwl]"))) { X.hide = b.dataset.xwl; X.rv = {}; return done(true); }
+  if ((b = c("[data-xstar]"))) { const w = X.pool[+b.dataset.xstar]; if (w) xStar(w); return done(true); }
   if ((b = c("[data-xwr]")) && X.hide !== "none" && !c(".reflink")) { const i = +b.dataset.xwr; X.rv[i] = !X.rv[i]; return done(true); }
   if ((b = c("[data-xtl]")) && !b.disabled) { xSpellTap(+b.dataset.xtl); return done(true); }
   if (c("[data-xsundo]")) { const s = X.sw, x = s.pick.pop(); if (x !== undefined) delete s.used[x]; s.fb = ""; return done(true); }
@@ -2860,7 +2939,7 @@ function drawMP(){
     ${words}${body}
     <div id="m-confirm"></div><div class="err" id="m-err">${esc(M.err || "")}</div>
     <div class="foot row"><span class="small muted">${admin ? "Shown to readers once you publish the site." : "Automatic analysis: Quranic Arabic Corpus. Written analyses are by the author."}</span><span class="spacer"></span>
-      ${admin && M.j != null ? `<button type="button" class="btn ghost" data-m="mp-flag">⚑ Flag an error</button>` : ""}
+      ${flagCan() && M.j != null ? `<button type="button" class="btn ghost" data-m="mp-flag">⚑ Flag an error</button>` : ""}
       ${admin && M.exists ? `<button type="button" class="btn danger" data-m="mp-delete" ${M.busy ? "disabled" : ""}>Delete</button>` : ""}</div>`, "qa");
 }
 async function mpAct(act, d){
@@ -2910,7 +2989,7 @@ async function mpAct(act, d){
 /* ----- Flags: report a wrong meaning, root or sarf form on a word (editor only, private) ----- */
 const FLAG_KINDS = ["Wrong meaning (gloss)", "Wrong root or lemma", "Wrong sarf / forms table", "Wrong part of speech or grammar", "Other"];
 function openFlag(s, a, j){
-  if (!S.admin || !S.db) { toast("Flagging is for the editor."); return; }
+  if (!flagCan()) { toast("Flagging is for the editor."); return; }
   if (blockedByMin()) return;
   const ws = mpWordsOf(s, a), w = ws && ws[j]; if (!w) return;
   M = {type: "flag", s, a, j, word: w[2].map(x => x[0]).join(""), gloss: w[1], kinds: new Set(), busy: false, err: ""};
@@ -2933,9 +3012,9 @@ async function flagAct(act, d){
     M.note = ($("#fl-note") || {}).value || "";
     if (!M.kinds.size && !M.note.trim()) { M.err = "Tick what looks wrong or write a note."; drawFlag(); return; }
     const now = Date.now(), id = `${M.s}-${M.a}-${M.j + 1}-${now}`;
-    const doc = {s: M.s, a: M.a, w: M.j + 1, word: M.word, gloss: M.gloss, kinds: [...M.kinds].sort().map(i => FLAG_KINDS[i]), note: M.note.trim(), status: "open", createdAt: now};
+    const doc = {s: M.s, a: M.a, w: M.j + 1, word: M.word, gloss: M.gloss, kinds: [...M.kinds].sort().map(i => FLAG_KINDS[i]), note: M.note.trim(), status: "open", createdAt: now, updatedAt: now};
     M.busy = true; M.err = ""; drawFlag();
-    try { await S.db.collection("flags").doc(id).set(doc); closeModal(); toast("Flag saved"); }
+    try { await flagPut(id, doc); closeModal(); toast("Flag saved"); }
     catch (e) { M.busy = false; M.err = dbErr(e); drawFlag(); }
   }
 }
@@ -2957,11 +3036,286 @@ async function flagsAct(act, d){
   if (act === "flag-all") { M.show = M.show === "all" ? "open" : "all"; drawFlagList(); return; }
   if (act === "flag-done") {
     const f = (S.flags || []).find(x => x.id === d.v); if (!f) return;
-    try { await S.db.collection("flags").doc(f.id).update({status: f.status === "done" ? "open" : "done"}); } catch (e) { toast("Couldn't save. Try again."); }
+    try { await flagSetStatus(f, f.status === "done" ? "open" : "done"); } catch (e) { toast("Couldn't save. Try again."); }
     return;
   }
-  if (act === "flag-del") { try { await S.db.collection("flags").doc(d.v).delete(); } catch (e) { toast("Couldn't delete. Try again."); } return; }
+  if (act === "flag-del") { try { await flagDelete(d.v); } catch (e) { toast("Couldn't delete. Try again."); } return; }
 }
+
+/* ----- Phone sync: the last-read bookmark and word flags, shared with the phone app (the public site) -----
+   Shared store: tab "Ayah by Ayah sync" of the Google Sheet "Arabic Apps Flags". One row per item:
+     id ("bm:last" or "f:<flag id>") | kind ("bm"|"flag") | updatedAt (ms) | deleted (1|0) | data (JSON) | device
+   Newest updatedAt wins for each item; a delete is a row with deleted=1, so deletions travel too.
+   Editor (this artifact): reads and writes the tab with the viewer's Google Sheets connector (mcp capability).
+   Phone (static mode): talks to a small Google Apps Script web app whose /exec link is pasted once on the phone
+   (kept in localStorage "aba.sync.url"). The script is shown in the editor's "Phone sync" window (SYNC_SCRIPT). */
+const SYNC_SHEET = "1ctAy9Vt9DZ9TVrvUQPvqd4APehvLuxo48ffDPTELAJU", SYNC_TAB = "Ayah by Ayah sync", SYNC_SRV = "Google Sheets";
+const SY = {busy: false, again: false, timer: 0, last: +(store.get("aba.sync.last") || 0), err: "", errCode: "", pulled: 0, pushed: 0, mcp: null, ready: false};
+const syncUrl = () => { const u = store.get("aba.sync.url") || ""; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u) ? u : ""; };
+const flagCan = () => !!((S.admin && S.db && !S.static) || (S.static && syncUrl()));
+const syncOn = () => !S.Q ? false : S.static ? !!syncUrl() : !!(S.admin && SY.mcp && S.flagsReady);
+function syncJSON(k, d){ try { const v = JSON.parse(store.get(k) || "null"); return v && typeof v === "object" ? v : d; } catch { return d; } }
+/* phone-side flags, kept on the device: {id: flag doc (+updatedAt) | {id, deleted:true, updatedAt}} */
+const flagLocal = () => syncJSON("aba.flags", {});
+function flagLocalSave(m){ store.set("aba.flags", JSON.stringify(m)); flagsChanged(Object.values(m).filter(f => !f.deleted)); }
+function flagsChanged(list){
+  S.flags = list;
+  if (M && M.type === "flags") drawFlagList();
+  const b = document.getElementById("flag-btn"); if (b) b.textContent = flagBtnText();
+}
+/* editor-side delete markers waiting to reach the sheet: {flag id: time} */
+const flagTombs = () => syncJSON("aba.flagtomb", {});
+async function flagPut(id, doc){
+  if (S.static) { const m = flagLocal(); m[id] = Object.assign({}, doc, {id}); flagLocalSave(m); }
+  else await S.db.collection("flags").doc(id).set(doc);
+  syncSoon();
+}
+async function flagSetStatus(f, status){
+  const now = Date.now();
+  if (S.static) { const m = flagLocal(); if (m[f.id]) { m[f.id] = Object.assign({}, m[f.id], {status, updatedAt: now}); flagLocalSave(m); } }
+  else await S.db.collection("flags").doc(f.id).update({status, updatedAt: now});
+  syncSoon();
+}
+async function flagDelete(id){
+  const now = Date.now();
+  if (S.static) { const m = flagLocal(); m[id] = {id, deleted: true, updatedAt: now}; flagLocalSave(m); }
+  else { await S.db.collection("flags").doc(id).delete(); const t = flagTombs(); t[id] = now; store.set("aba.flagtomb", JSON.stringify(t)); }
+  syncSoon();
+}
+/* ---- items ---- */
+const FLAG_FIELDS = ["s", "a", "w", "word", "gloss", "kinds", "note", "status", "createdAt"];
+function flagClean(d){
+  const s = +d.s, a = +d.a, w = +d.w;
+  if (!S.Q || !validRef(s, a) || !(w > 0 && w < 200)) return null;
+  const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+  return {s, a, w, word: str(d.word, 80), gloss: str(d.gloss, 300), kinds: (Array.isArray(d.kinds) ? d.kinds : []).slice(0, 8).map(k => str(k, 80)),
+    note: str(d.note, 2000), status: d.status === "done" ? "done" : "open", createdAt: +d.createdAt || 0};
+}
+function syncLocalItems(){
+  const out = [], b = bmGet(), bdel = +(store.get("aba.bm.del") || 0);
+  if (b) out.push({id: "bm:last", kind: "bm", updatedAt: +b.t || 1, deleted: false, data: {s: b.s, a: b.a}});
+  else if (bdel) out.push({id: "bm:last", kind: "bm", updatedAt: bdel, deleted: true, data: {}});
+  const flags = S.static ? Object.values(flagLocal()) : (S.flags || []);
+  for (const f of flags) {
+    if (!f || !f.id) continue;
+    const t = +f.updatedAt || +f.createdAt || 1;
+    if (f.deleted) out.push({id: "f:" + f.id, kind: "flag", updatedAt: t, deleted: true, data: {}});
+    else { const data = {}; for (const k of FLAG_FIELDS) if (f[k] !== undefined) data[k] = f[k]; out.push({id: "f:" + f.id, kind: "flag", updatedAt: t, deleted: false, data}); }
+  }
+  if (!S.static) { const have = new Set(out.map(x => x.id)); for (const [id, t] of Object.entries(flagTombs())) if (!have.has("f:" + id)) out.push({id: "f:" + id, kind: "flag", updatedAt: +t, deleted: true, data: {}}); }
+  return out;
+}
+function syncParse(r){ // a row from the sheet or the script -> item
+  if (!r || typeof r.id !== "string" || !/^(bm:last|f:[A-Za-z0-9_-]{1,80})$/.test(r.id)) return null;
+  let data = r.data;
+  if (typeof data === "string") { try { data = data ? JSON.parse(data) : {}; } catch { data = {}; } }
+  const del = r.deleted === true || r.deleted === 1 || String(r.deleted) === "1" || String(r.deleted).toUpperCase() === "TRUE";
+  return {id: r.id, kind: r.id.startsWith("bm:") ? "bm" : "flag", updatedAt: Number(r.updatedAt) || 0, deleted: del, data: data && typeof data === "object" ? data : {}};
+}
+async function syncApplyRemote(it){
+  if (it.kind === "bm") {
+    if (it.deleted) { store.set("aba.bm", ""); store.set("aba.bm.del", String(it.updatedAt)); }
+    else { const s = +it.data.s, a = +it.data.a; if (!S.Q || !validRef(s, a)) return; store.set("aba.bm", JSON.stringify({s, a, t: it.updatedAt})); }
+    bmRefresh(); return "bm";
+  }
+  const id = it.id.slice(2);
+  if (S.static) {
+    const m = flagLocal();
+    if (it.deleted) m[id] = {id, deleted: true, updatedAt: it.updatedAt};
+    else { const d = flagClean(it.data); if (!d) return; m[id] = Object.assign(d, {id, updatedAt: it.updatedAt}); }
+    flagLocalSave(m); return "flag";
+  }
+  const t = flagTombs();
+  if (it.deleted) {
+    if ((S.flags || []).some(f => f.id === id)) await S.db.collection("flags").doc(id).delete();
+    t[id] = it.updatedAt; store.set("aba.flagtomb", JSON.stringify(t)); return "flag";
+  }
+  const d = flagClean(it.data); if (!d) return;
+  await S.db.collection("flags").doc(id).set(Object.assign(d, {updatedAt: it.updatedAt}));
+  if (t[id]) { delete t[id]; store.set("aba.flagtomb", JSON.stringify(t)); }
+  return "flag";
+}
+/* ---- transports ---- */
+const syncRow = (it, dev) => [it.id, it.kind, it.updatedAt, it.deleted ? 1 : 0, JSON.stringify(it.data || {}), dev];
+async function syncSheetRead(){
+  const r = await SY.mcp.callTool(SYNC_SRV, "get_values", {spreadsheetId: SYNC_SHEET, range: `'${SYNC_TAB}'!A2:F`}, {cache: false});
+  let pl = r && r.payload;
+  if (typeof pl === "string") { try { pl = JSON.parse(pl); } catch { pl = null; } }
+  if (pl && !Array.isArray(pl.values) && pl.content && typeof pl.content === "object") pl = pl.content;
+  if (!pl || (pl.values !== undefined && !Array.isArray(pl.values))) throw Object.assign(new Error("unexpected sheet answer"), {code: "sheet"});
+  const rows = pl.values || [];
+  const out = {};
+  rows.forEach((v, i) => { const it = syncParse({id: v[0], updatedAt: v[2], deleted: v[3], data: v[4]}); if (it && (!out[it.id] || out[it.id].updatedAt < it.updatedAt)) out[it.id] = Object.assign(it, {row: i + 2}); });
+  return out;
+}
+async function syncEditor(){
+  const remote = await syncSheetRead(), local = {};
+  for (const it of syncLocalItems()) local[it.id] = it;
+  const push = [], pull = [];
+  for (const id of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const L = local[id], R = remote[id];
+    if (L && (!R || L.updatedAt > R.updatedAt)) push.push([L, R]);
+    else if (R && (!L || R.updatedAt > L.updatedAt)) pull.push(R);
+  }
+  for (const R of pull) await syncApplyRemote(R);
+  const add = [];
+  for (const [L, R] of push) {
+    if (R) await SY.mcp.callTool(SYNC_SRV, "update_values", {spreadsheetId: SYNC_SHEET, range: `'${SYNC_TAB}'!A${R.row}:F${R.row}`, values: [syncRow(L, "claude")]});
+    else add.push(syncRow(L, "claude"));
+  }
+  if (add.length) await SY.mcp.callTool(SYNC_SRV, "append_values", {spreadsheetId: SYNC_SHEET, range: `'${SYNC_TAB}'!A1:F1`, values: add});
+  // delete markers that the sheet now holds are no longer needed here
+  const t = flagTombs(); let tc = false;
+  for (const id of Object.keys(t)) { const R = remote["f:" + id]; if ((R && R.deleted && R.updatedAt >= t[id]) || push.some(([L]) => L.id === "f:" + id)) { delete t[id]; tc = true; } }
+  if (tc) store.set("aba.flagtomb", JSON.stringify(t));
+  return {pulled: pull.length, pushed: push.length, pulledKinds: pull.map(x => x.kind)};
+}
+async function syncPhone(){
+  const items = syncLocalItems().map(it => ({id: it.id, kind: it.kind, updatedAt: it.updatedAt, deleted: it.deleted, data: JSON.stringify(it.data || {}), device: "phone"}));
+  const res = await fetch(syncUrl(), {method: "POST", body: JSON.stringify({items}), redirect: "follow", cache: "no-store"});
+  if (!res.ok) throw Object.assign(new Error("http " + res.status), {code: "http"});
+  const j = await res.json();
+  if (!j || !j.ok || !Array.isArray(j.items)) throw Object.assign(new Error((j && j.error) || "bad answer"), {code: "script"});
+  const local = {}; for (const it of syncLocalItems()) local[it.id] = it;
+  const pull = [];
+  for (const raw of j.items) { const R = syncParse(raw); if (!R) continue; const L = local[R.id]; if (!L || R.updatedAt > L.updatedAt) pull.push(R); }
+  for (const R of pull) await syncApplyRemote(R);
+  return {pulled: pull.length, pushed: items.length, pulledKinds: pull.map(x => x.kind)};
+}
+async function syncNow(manual){
+  clearTimeout(SY.timer);
+  if (!syncOn()) { if (manual) drawSync(); return; }
+  if (SY.busy) { SY.again = true; return; }
+  if (!navigator.onLine && S.static) { SY.err = "You're offline. It syncs when you're back online."; SY.errCode = "offline"; if (M && M.type === "sync") drawSync(); return; }
+  SY.busy = true; if (M && M.type === "sync") drawSync();
+  try {
+    const r = S.static ? await syncPhone() : await syncEditor();
+    SY.last = Date.now(); store.set("aba.sync.last", String(SY.last)); SY.err = ""; SY.errCode = ""; SY.pulled = r.pulled; SY.pushed = r.pushed;
+    if (r.pulledKinds.includes("bm")) render();
+    if (manual && !(M && M.type === "sync")) toast(r.pulled ? `Synced: ${r.pulled} change${r.pulled === 1 ? "" : "s"} came in` : "Synced");
+  } catch (e) {
+    SY.errCode = (e && e.code) || "error";
+    SY.err = ({
+      needs_reauth: "Google Sheets needs you to sign in again (claude.ai Settings → Connectors).",
+      server_not_connected: "Google Sheets isn't connected (claude.ai Settings → Connectors).",
+      not_in_manifest: "Google Sheets isn't allowed for this page. Press Sync now and choose Allow.",
+      approval_required: "Press Sync now and choose Allow so this page can use Google Sheets.",
+      blocked_by_policy: "Google Sheets isn't available to this page.",
+      http: "The sync link didn't answer. Check the link, or try again later.",
+      script: "The sync script answered with an error. Check that it is deployed as shown in the steps.",
+    })[SY.errCode] || (S.static ? "Couldn't reach the sync link. Check the link and your internet." : "Couldn't reach the sync sheet. Try again.");
+    if (manual) toast("Sync didn't work. Open Sync for details.");
+  }
+  SY.busy = false;
+  const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText();
+  if (M && M.type === "sync") drawSync();
+  if (SY.again) { SY.again = false; syncSoon(1500); }
+}
+function syncSoon(ms){ clearTimeout(SY.timer); if (syncOn()) SY.timer = setTimeout(() => syncNow(false), ms || 2500); }
+function syncStart(){
+  if (SY.ready) return; SY.ready = true;
+  const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText();
+  syncSoon(800);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - SY.last > 20000) syncSoon(500); });
+  window.addEventListener("online", () => syncSoon(1000));
+  setInterval(() => { if (document.visibilityState === "visible") syncSoon(100); }, S.static ? 300000 : 120000);
+}
+const syncBtnText = () => S.static ? (syncUrl() ? (SY.err ? "⇅ Sync ⚠" : "⇅ Sync") : "⇅ Sync") : (SY.err ? "⇅ Phone sync ⚠" : "⇅ Phone sync");
+function addSyncButtons(){
+  const bar = $(".langbar"); if (!bar || document.getElementById("sync-btn")) return;
+  const b = document.createElement("button"); b.type = "button"; b.id = "sync-btn"; b.className = "btn ghost small"; b.dataset.syncopen = ""; b.title = "Share the last-read bookmark and word flags with the Claude version"; b.textContent = syncBtnText(); bar.appendChild(b);
+  if (S.static) addPhoneFlagBtn();
+}
+function addPhoneFlagBtn(){ // the phone's Flags list, once sync is set up on this device
+  if (!S.static || !syncUrl() || document.getElementById("flag-btn")) return;
+  flagsChanged(Object.values(flagLocal()).filter(f => !f.deleted));
+  const fb = document.createElement("button"); fb.type = "button"; fb.id = "flag-btn"; fb.className = "btn ghost small"; fb.dataset.flaglist = ""; fb.textContent = flagBtnText();
+  const sb = document.getElementById("sync-btn"); sb ? sb.before(fb) : $(".langbar").appendChild(fb);
+}
+function syncAgo(t){ if (!t) return "not yet"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : bmAgo(t); }
+function openSync(){ if (blockedByMin()) return; M = {type: "sync", url: store.get("aba.sync.url") || "", err: ""}; drawSync(); }
+function drawSync(){
+  if (!M || M.type !== "sync") return;
+  const st = SY.busy ? "Syncing…" : SY.err ? SY.err : SY.last ? `Last synced ${syncAgo(SY.last)}.` : "Not synced yet.";
+  let body;
+  if (S.static) {
+    body = syncUrl()
+      ? `<p>Your bookmark and flags sync with your Claude version of Ayah by Ayah: when the app opens, when you make a change, and every 5 minutes while it's open.</p>
+         <p class="small ${SY.err ? "err" : "muted"}" style="margin:0">${esc(st)}</p>
+         <div class="foot"><button type="button" class="btn ghost" data-m="sync-off">Stop syncing on this phone</button><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-now" ${SY.busy ? "disabled" : ""}>Sync now</button></div>`
+      : `<p>Sync is for the author's own phone. It sends the last-read bookmark and word flags to the Claude version of Ayah by Ayah and brings back the ones made there. Once it is on, “⚑ Flag” appears on word cards.</p>
+         <div class="field"><label for="sy-url">Sync link (it ends in /exec)</label><input id="sy-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(M.url)}"></div>
+         <p class="small muted" style="margin:0">You paste this link once. It stays on this phone only.</p>
+         <div class="err" id="m-err">${esc(M.err || "")}</div>
+         <div class="foot"><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-save">Save and sync</button></div>`;
+  } else {
+    const ok = !!SY.mcp;
+    body = `<p>Your last-read bookmark and word flags are shared with the Ayah by Ayah app on your phone through the “${esc(SYNC_TAB)}” tab of your Google Sheet “Arabic Apps Flags”. This page syncs when it opens, after each change, and every 2 minutes while it's open.</p>
+      <p class="small ${SY.err || !ok ? "err" : "muted"}" style="margin:0">${ok ? esc(st) : "Google Sheets isn't available to this page right now."}</p>
+      <details style="margin-top:10px"><summary><b>Set up the phone (once)</b></summary>
+        <ol class="small">
+          <li>On a computer, open script.google.com while signed in to the Google account that can edit “Arabic Apps Flags”, and press <b>New project</b>.</li>
+          <li>Delete what is in the editor and paste the script below (use <b>Copy script</b>).</li>
+          <li>Press <b>Deploy → New deployment</b>, choose type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, press <b>Deploy</b> and allow the permissions.</li>
+          <li>Copy the web app link (it ends in /exec). On the phone, open Ayah by Ayah, press <b>⇅ Sync</b> at the top, paste the link and press <b>Save and sync</b>.</li>
+        </ol>
+        <pre style="max-height:220px;overflow:auto;font-size:12px;white-space:pre">${esc(SYNC_SCRIPT)}</pre>
+        <button type="button" class="btn small" data-m="sync-copy">Copy script</button>
+      </details>
+      <div class="foot"><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-now" ${SY.busy || !ok ? "disabled" : ""}>Sync now</button></div>`;
+  }
+  modal(`<div class="row"><h2>⇅ ${S.static ? "Sync with your Claude version" : "Phone sync"}</h2></div>${body}`);
+}
+async function syncModalAct(act){
+  if (act === "close") { closeModal(); return; }
+  if (act === "sync-now") { syncNow(true); return; }
+  if (act === "sync-copy") { try { await navigator.clipboard.writeText(SYNC_SCRIPT); toast("Script copied"); } catch { toast("Couldn't copy. Select the script and copy it."); } return; }
+  if (act === "sync-off") { store.set("aba.sync.url", ""); SY.err = ""; const fl = document.getElementById("flag-btn"); if (fl) fl.remove(); const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText(); M.url = ""; drawSync(); toast("Sync stopped on this phone"); return; }
+  if (act === "sync-save") {
+    const u = (($("#sy-url") || {}).value || "").trim(); M.url = u;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u)) { M.err = "That isn't a sync link. It starts with https://script.google.com/macros/s/ and ends in /exec."; drawSync(); return; }
+    store.set("aba.sync.url", u); M.err = ""; if (!SY.ready) syncStart(); addPhoneFlagBtn(); drawSync(); syncNow(true); return;
+  }
+}
+const SYNC_SCRIPT = `// Ayah by Ayah phone sync. Deploy as a Web app: Execute as Me, Who has access: Anyone.
+const SHEET_ID = '${SYNC_SHEET}';
+const TAB = '${SYNC_TAB}';
+function tab_() { return SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB); }
+function read_(s) {
+  const n = s.getLastRow();
+  if (n < 2) return [];
+  return s.getRange(2, 1, n - 1, 6).getValues().map(function (r, i) {
+    return {row: i + 2, id: String(r[0]), kind: String(r[1]), updatedAt: Number(r[2]) || 0,
+      deleted: String(r[3]) === '1' || r[3] === true, data: String(r[4] || ''), device: String(r[5] || '')};
+  }).filter(function (x) { return x.id; });
+}
+function list_(s) { return read_(s).map(function (x) { delete x.row; return x; }); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return out_({ok: true, items: list_(tab_())}); }
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const body = JSON.parse((e.postData && e.postData.contents) || '{}');
+    const s = tab_(), by = {};
+    read_(s).forEach(function (x) { if (!by[x.id] || by[x.id].updatedAt < x.updatedAt) by[x.id] = x; });
+    (body.items || []).slice(0, 1000).forEach(function (it) {
+      if (!it || typeof it.id !== 'string' || !/^(bm:last|f:[A-Za-z0-9_-]{1,80})$/.test(it.id)) return;
+      const t = Number(it.updatedAt) || 0, old = by[it.id];
+      if (old && old.updatedAt >= t) return;
+      const row = [it.id, it.id.indexOf('bm:') === 0 ? 'bm' : 'flag', t, it.deleted ? 1 : 0,
+        String(it.data || '{}').slice(0, 6000), String(it.device || '').slice(0, 20)];
+      if (old) s.getRange(old.row, 1, 1, 6).setValues([row]);
+      else { s.appendRow(row); }
+      by[it.id] = {row: old ? old.row : s.getLastRow(), updatedAt: t};
+    });
+    return out_({ok: true, items: list_(s)});
+  } catch (err) {
+    return out_({ok: false, error: String(err)});
+  } finally {
+    lock.releaseLock();
+  }
+}`;
 
 /* ----- Move word-tied Q&As into Morphology ----- */
 function stripVerify(md){
@@ -3936,6 +4290,32 @@ function watchIrab(s){
 const irabOf = (s,a) => (S.irab.s === s ? S.irab.map[a] : null);
 
 
+
+/* ---------- unfamiliar words: marked while reading (tap a word, "Mark as unfamiliar") or in the Exercise word list.
+   Kept on this device (localStorage "aba.umark"), one entry per lemma, so every form of the word counts.
+   The Exercise tab puts marked words first; with nothing marked it works as before. ---------- */
+const UMK = (() => { try { const v = JSON.parse(store.get("aba.umark") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } })();
+const umNH = w => String(w || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/ٱ/g, "ا");
+function umKeyOf(w){ /* a grammar word -> lemma key */
+  if (!w || !w[2]) return "";
+  const st = w[2].filter(x => !/PREF|SUFF/.test(x[2] || ""));
+  for (const seg of st) { const m = String(seg[2] || "").match(/LEM:([^|]+)/); if (m) return "L:" + m[1]; }
+  const sf = umNH(st.map(x => x[0]).join("")); return sf ? "S:" + sf : "";
+}
+const umCount = () => Object.keys(UMK).length;
+const umOn = w => { const k = umKeyOf(w); return !!(k && UMK[k]); };
+function umToggle(s, a, j, words){
+  const ws = words || (FW[s] && FW[s][a-1]), w = ws && ws[j], k = umKeyOf(w); if (!k) return false;
+  if (UMK[k]) { delete UMK[k]; toast("Unmarked"); }
+  else { UMK[k] = {s, a, w: j + 1, word: w[2].map(x => x[0]).join(""), gloss: String(w[1] || "").slice(0, 120), t: Date.now()}; toast("Marked as unfamiliar. The exercises will put it first."); }
+  store.set("aba.umark", JSON.stringify(UMK));
+  umRefreshTokens();
+  if (typeof X !== "undefined" && X) X.mkv = (X.mkv || 0) + 1;
+  return !!UMK[k];
+}
+function umRefreshTokens(){
+  document.querySelectorAll(".wtok[data-wtok]").forEach(el => { const [s, a, j] = el.dataset.wtok.split(":").map(Number); const ws = FW[s] && FW[s][a-1]; el.classList.toggle("umk", !!(ws && umOn(ws[j]))); });
+}
 /* ---------- tap a word in the ayah: flash card (meaning, root, forms), kept apart from the grammar panel ---------- */
 const FW = {}, FWP = {};
 function ensureFW(s){
@@ -3964,7 +4344,8 @@ function arTokHTML(s, a, text){
       i0 = i1;
     }
   }
-  return parts.map((t, i) => map.has(i) ? `<span class="wtok" role="button" tabindex="0" data-wtok="${s}:${a}:${map.get(i)}">${esc(t)}</span>` : esc(t)).join("");
+  const um = umCount() > 0;
+  return parts.map((t, i) => map.has(i) ? `<span class="wtok${um && umOn(words[map.get(i)]) ? " umk" : ""}" role="button" tabindex="0" data-wtok="${s}:${a}:${map.get(i)}">${esc(t)}</span>` : esc(t)).join("");
 }
 function openWordCard(s, a, j){
   if (M && M.min) {
@@ -3997,12 +4378,13 @@ function drawWordCard(){
       <button type="button" class="btn ghost small" data-m="flash-go" data-v="-1" aria-label="Previous word" ${j===0?"disabled":""}>‹</button>
       <button type="button" class="btn ghost small" data-m="flash-go" data-v="1" aria-label="Next word" ${j===ws.length-1?"disabled":""}>›</button></div>
     <button type="button" class="flash-word" data-m="close" lang="ar" dir="rtl" title="Tap to return to the ayah">${ds.map(segHTML).join("")}</button>
+    <div style="text-align:center">${(() => { const on = umOn(w); return `<button type="button" class="btn small${on ? " umon" : ""}" data-umark="${s}:${a}:${j}" aria-pressed="${on}" title="Marked words come first in the Exercise tab">${on ? "★ Unfamiliar · tap to unmark" : "☆ Mark as unfamiliar"}</button>`; })()}</div>
     <div class="gw-mean" style="text-align:center;margin:0"><i>${esc(w[0])}</i> · <b>${topBn ? `<span lang="bn">${esc(topBn)}</span>` : esc(w[1])}</b></div>
     ${gBn && lBn && gBn !== lBn ? bnMeaning(stem) : ""}
     ${stem ? `<div class="gseg-d" style="text-align:center">${esc(bnG(stem.en))}${stem.enDesc ? " · " + esc(bnG(stem.enDesc)) : ""}${stem.root ? ` · ${lb("Root")} <span class="gar" lang="ar" dir="rtl">${esc(spaced(stem.root))}</span>` : ""}${stem.lem ? ` · ${lb("Lemma")} <span class="gar" lang="ar" dir="rtl">${esc(stem.lem)}</span>` : ""}</div>` : ""}
     ${forms || (FORMS ? `<p class="small muted" style="margin:0;text-align:center">${S.trLang === "bn" ? "এই শব্দের জন্য রূপের সারণি নেই (অব্যয়, সর্বনাম ও নামের থাকে না)।" : "No forms table for this word (particles, pronouns and names have none)."}</p>` : `<p class="small muted" style="margin:0;text-align:center">${lb("Loading…")}</p>`)}
     ${FORMS ? `<p class="small muted" style="margin:0">${S.trLang === "bn" ? "● = কুরআনে আছে। রূপ: আররামুজ অভিধান (GPL-3) ও করপাস; ফাঁকগুলো এআই দিয়ে পূরণ করা, এখনো পর্যালোচিত নয়।" : "● = occurs in the Qur’an. Forms: Arramooz dictionary (GPL-3) and the corpus; gaps filled by AI, not yet reviewed."}</p>` : ""}
-    <div class="foot"><button type="button" class="btn" data-grammar="${s}:${a}">${lb("Full grammar")}</button><button type="button" class="btn" data-morph="${s}:${a}:${j}">Morphology${S.morphIx[mpKey(s, a, j + 1)] ? " ●" : ""}</button>${S.admin && S.db ? `<button type="button" class="btn ghost" data-flag="${s}:${a}:${j}" title="Report a wrong meaning or form">⚑ Flag</button>` : ""}<span class="spacer"></span><button type="button" class="btn primary" data-m="close">${lb("Back to the ayah")}</button></div>`);
+    <div class="foot"><button type="button" class="btn" data-grammar="${s}:${a}">${lb("Full grammar")}</button><button type="button" class="btn" data-morph="${s}:${a}:${j}">Morphology${S.morphIx[mpKey(s, a, j + 1)] ? " ●" : ""}</button>${flagCan() ? `<button type="button" class="btn ghost" data-flag="${s}:${a}:${j}" title="Report a wrong meaning or form">⚑ Flag</button>` : ""}<span class="spacer"></span><button type="button" class="btn primary" data-m="close">${lb("Back to the ayah")}</button></div>`);
 }
 function openGrammar(k){
   if (blockedByMin()) return;
@@ -6020,7 +6402,9 @@ document.addEventListener("click", async (ev) => {
   if (d.toggle) { S.open.has(d.toggle) ? S.open.delete(d.toggle) : S.open.add(d.toggle); return render(); }
   if (d.morph) { const [ms, ma, mj] = d.morph.split(":").map(Number); if (FL) closeFlash(); return openMorph(ms + ":" + ma, mj === undefined || isNaN(mj) ? null : mj); }
   if (d.flag) { const [fs, fa, fj] = d.flag.split(":").map(Number); if (FL) closeFlash(); return openFlag(fs, fa, fj); }
+  if (d.umark) { const [us, ua, uj] = d.umark.split(":").map(Number); umToggle(us, ua, uj); if ((FL || M) && (FL || M).type === "flash") drawWordCard(); return; }
   if (d.flaglist !== undefined) return openFlagList();
+  if (d.syncopen !== undefined) return openSync();
   if (d.mpmove !== undefined) return openMpMove();
   if (d.grammar) return openGrammar(d.grammar);
   if (d.gword !== undefined && M?.type === "gram") { M.sel = +d.gword; drawGrammar(); requestAnimationFrame(()=> document.getElementById("gw-"+d.gword)?.scrollIntoView({block:"center", behavior:"smooth"})); return; }
@@ -6067,6 +6451,7 @@ document.addEventListener("click", async (ev) => {
   if (M.type === "mp") return mpAct(act, d);
   if (M.type === "flag") return flagAct(act, d);
   if (M.type === "flags") return flagsAct(act, d);
+  if (M.type === "sync") return syncModalAct(act);
   if (M.type === "mpmove") return mpMoveAct(act);
   if (M.type === "kw") return kwAct(act, d);
   if (M.type === "rs") return rsAct(act, d);
@@ -6428,6 +6813,7 @@ function addSyncControls(){
   } else if (S.admin && S.db && !S.static) {
     const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost small"; b.dataset.syncImport = ""; b.textContent = "Import offline changes"; bar.appendChild(b);
     const fb = document.createElement("button"); fb.type = "button"; fb.id = "flag-btn"; fb.className = "btn ghost small"; fb.dataset.flaglist = ""; fb.textContent = flagBtnText(); bar.appendChild(fb);
+    addSyncButtons();
     const mb = document.createElement("button"); mb.type = "button"; mb.className = "btn ghost small"; mb.dataset.mpmove = ""; mb.textContent = "Move morphology Q&As to Morphology"; bar.appendChild(mb);
     const inp = document.createElement("input"); inp.type = "file"; inp.id = "sync-file"; inp.accept = ".json,application/json"; inp.hidden = true;
     inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; inp.value = ""; syncPicked(f); });
@@ -6445,9 +6831,9 @@ fetch("quran.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(q =
 (async () => {
   const C = window.claude;
   if (!C || !C.use) return loadStatic();
-  const [db, user, sample, downloads] = await Promise.all(["db","user","sample","downloads"].map(n => C.use(n).catch(()=>null)));
+  const [db, user, sample, downloads, mcp] = await Promise.all(["db","user","sample","downloads","mcp"].map(n => C.use(n).catch(()=>null)));
   if (user) { try { S.admin = !!(await user.canEdit()) || !!(await user.isOwner()); } catch {} }
-  if (S.admin) { S.sample = sample; S.downloads = downloads; }
+  if (S.admin) { S.sample = sample; S.downloads = downloads; if (!window.__OFFLINE__) SY.mcp = mcp || null; }
   if (!db) { S.dbState = "none"; S.admin = false; render(); return; }
   S.db = db;
   let got = 0;
@@ -6489,9 +6875,8 @@ fetch("quran.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(q =
     if (M && M.type === "mp" && !M.busy && M.j == null) drawMP();
   }, () => {});
   if (S.admin) db.collection("flags").onSnapshot(snap => {
-    S.flags = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-    if (M && M.type === "flags") drawFlagList();
-    const b = document.getElementById("flag-btn"); if (b) b.textContent = flagBtnText();
+    flagsChanged(snap.docs.map(d => Object.assign({id: d.id}, d.data())));
+    if (!S.flagsReady) { S.flagsReady = true; if (SY.mcp) syncStart(); }
   }, () => {});
   if (S.admin) db.collection("ruku").onSnapshot(snap => {
     S.ruku = {}; for (const d of snap.docs) { const x = d.data(); if (x && x.s) S.ruku[x.s] = x; }
@@ -6538,6 +6923,7 @@ async function loadStatic(){
     S.vocab = d.vocab || {};
     S.dbState = "ok";
     reindex(); render();
+    addSyncButtons(); syncStart();
     const nav = () => { const y = window.scrollY; fromHash(); render(); if (S.view !== "surah") window.scrollTo(0, 0); };
     window.addEventListener("popstate", nav);
   } catch { S.dbState = "none"; render(); }
