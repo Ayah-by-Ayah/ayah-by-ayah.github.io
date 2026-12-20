@@ -2151,7 +2151,7 @@ function wCompare(E, typed){
 /* phonetic typing (SIL Arabic Phonetic layout, as in Keyman) */
 const KP = {m:"\u0645",n:"\u0646",b:"\u0628",v:"\u062B",c:"\u0634",x:"\u0621",z:"\u0632",l:"\u0644",k:"\u0643",j:"\u062C",h:"\u0647",g:"\u063A",f:"\u0641",d:"\u062F",s:"\u0633",a:"\u064E",o:"\u0652",i:"\u0639",u:"\u064F",y:"\u064A",t:"\u062A",r:"\u0631",e:"\u0650",w:"\u0648",q:"\u0642",p:"\u067E",
   V:"\u0630",Z:"\u0638",K:"\u062E",H:"\u062D",D:"\u0636",S:"\u0635",A:"\u0623",Y:"\u0649",T:"\u0637",E:"\u0671",U:"\u0670",I:"\u0657",O:"\u0656",P:"\u0629",
-  ";":"\u061B","?":"\u061F",",":"\u060C","%":"\u066A","*":"\u066D"};
+  ";":"\u061B","?":"\u061F","~":"\u0653",",":"\u060C","%":"\u066A","*":"\u066D"};
 const KPDK = "QWRFGJLXCBNM";
 const KPC = {"\u064Ea":"\u0627","\u0623A":"\u0622","\u064Fu":"\u0624","\u0650e":"\u0625","\u064Ax":"\u0626","\u064Eo":"\u064B","\u064Fo":"\u064C","\u0650o":"\u064D","\u064Ba":"\u064B\u0627"};
 const KPROT = {a:"\u064E\u0627\u0622\u0623\u0625\u0649\u0639",d:"\u062F\u0636",h:"\u062D\u0647\u062E",s:"\u0633\u0635\u0634",t:"\u062A\u0637\u0629\u062B\u0638\u0630"};
@@ -2175,14 +2175,14 @@ function kpKey(out, c, dk){
 function kpRun(pre, keys, dk){ let o = pre; Array.from(keys).forEach(c => { const r = kpKey(o, c, dk); o = r.o; dk = r.dk; }); return {o, dk}; }
 const kpType = s => kpRun("", s, false).o;
 const KNAME = {"\u0627":"alif","\u0628":"bā","\u062A":"tā","\u062B":"thā","\u062C":"jīm","\u062D":"ḥā","\u062E":"khā","\u062F":"dāl","\u0630":"dhāl","\u0631":"rā","\u0632":"zāy","\u0633":"sīn","\u0634":"shīn","\u0635":"ṣād","\u0636":"ḍād","\u0637":"ṭā","\u0638":"ẓā","\u0639":"ʿayn","\u063A":"ghayn","\u0641":"fā","\u0642":"qāf","\u0643":"kāf","\u0644":"lām","\u0645":"mīm","\u0646":"nūn","\u0647":"hā","\u0648":"wāw","\u064A":"yā","\u0629":"tā marbūṭa","\u0649":"alif maqṣūra","\u0671":"alif waṣla","\u0670":"dagger alif","\u067E":"pe (Persian)","\u0657":"inverted ḍamma","\u0656":"subscript alif","\u0621":"hamza","\u0623":"alif with hamza above","\u0625":"alif with hamza below","\u0622":"alif madda","\u0624":"wāw with hamza","\u0626":"yā with hamza","\u064E":"fatḥa","\u0650":"kasra","\u064F":"ḍamma","\u0652":"sukūn","\u0651":"shadda","\u064B":"fatḥatān (-an)","\u064D":"kasratān (-in)","\u064C":"ḍammatān (-un)"};
-const kShow = ch => /^[\u064B-\u0652\u0656\u0657\u0670]$/.test(ch) ? "\u25CC" + ch : ch;
+const kShow = ch => /^[\u064B-\u0653\u0656\u0657\u0670]$/.test(ch) ? "\u25CC" + ch : ch;
 function kHelp(){
   const row = (k, lab, note) => { const ch = kpType(k); return `<tr><td><kbd>${esc(lab || k)}</kbd></td><td class="xar" lang="ar">${esc(kShow(ch))}</td><td>${esc(note || KNAME[ch] || "")}</td></tr>`; };
   const tb = arr => `<table>${arr.map(x => typeof x === "string" ? row(x) : row(x[0], x[1], x[2])).join("")}</table>`;
   const ex = k => `<tr><td><kbd>${esc(k)}</kbd></td><td class="xar" lang="ar">${esc(kpType(k))}</td></tr>`;
   const L = "bvjdrzscfgklmnhwyqtix".split("");
   const C = ["T", "D", "S", "Z", "H", "K", "V", "Y", "A", ["AA", 0, "alif madda"], "E", "P"];
-  const V = ["a", "e", "u", "o", ["aa", 0, "long ā (alif)"], ["uw", 0, "long ū"], ["ey", 0, "long ī"], ["ao", 0, "fatḥatān (-an)"], ["eo", 0, "kasratān (-in)"], ["uo", 0, "ḍammatān (-un)"], ["bb", 0, "shadda: type the letter twice"], "U"];
+  const V = ["a", "e", "u", "o", ["aa", 0, "long ā (alif)"], ["uw", 0, "long ū"], ["ey", 0, "long ī"], ["ao", 0, "fatḥatān (-an)"], ["eo", 0, "kasratān (-in)"], ["uo", 0, "ḍammatān (-un)"], ["bb", 0, "shadda: type the letter twice"], "U", ["~", 0, "madd sign, as in الٓمٓ"]];
   const Hz = ["x", "A", ["ee", 0, "alif with hamza below"], ["uu", 0, "wāw with hamza"], ["yx", 0, "yā with hamza"], ["AA", 0, "alif madda"]];
   const R = [["t/", 0, "t then / turns ت into ط"], ["t//", 0, "… then ة"], ["t///", 0, "… then ث"], ["s/", 0, "س → ص, again → ش"], ["h/", 0, "ه → خ, again → ح"], ["d/", 0, "د → ض"], ["a/", 0, "fatḥa → ا → آ → أ → إ → ى → ع"]];
   const Pn = [",", "?", ";", "%", ["0123", 0, "digits"]];
@@ -2196,11 +2196,12 @@ function kHelp(){
   <li>Tā marbūṭa: <b>t//</b>, as in Keyman, or the shortcut <b>P</b>.</li>
   <li><b>/</b> after a letter changes it to the next letter in its group, as the table shows.</li>
   <li>You can write in ordinary spelling or in the Qur'an's own spelling: الصلاة and الصلوٰة, السماوات and السمٰوٰت, يا أيها and يٰأيها all count as right.</li>
+  <li>The madd sign ٓ over letters, as in الٓمٓ or حمٓ: type <b>~</b> after the letter, so <b>aal~m~</b> gives الٓمٓ. You can also leave it out; it is never marked wrong.</li>
   <li>Harakat are not marked wrong unless you turn on <b>Check harakat</b>. You don't need a fatḥa before a long ā: قا counts as قَا. Full stops and commas are not counted.</li>
   <li>If your phone shows English letters until you press space, that's normal. They change into Arabic when the word ends.</li>
   <li>On a computer, Enter checks your answer.</li></ul>
   <div class="kbt"><div><h4>Examples</h4><table>${["ketaabuo", "qaala", "kallama", "SalaaP", "aallh", "ielmu", "sabaHa"].map(ex).join("")}</table><h4>Letters</h4>${tb(L)}</div><div><h4>Capital letters</h4>${tb(C)}<h4>Harakat and long vowels</h4>${tb(V)}<h4>Hamza</h4>${tb(Hz)}<h4>The / key</h4>${tb(R)}<h4>Punctuation</h4>${tb(Pn)}</div></div>
-  <p class="kbn">Keys from Keyman's Arabic Phonetic (SIL) keyboard. Two additions here: <b>P</b> for ة and <b>aoa</b> for ًا. <b>p</b> gives پ, as in Keyman.</p></div>`;
+  <p class="kbn">Keys from Keyman's Arabic Phonetic (SIL) keyboard. Three additions here: <b>P</b> for ة, <b>aoa</b> for ًا and <b>~</b> for the madd sign ٓ. <b>p</b> gives پ, as in Keyman.</p></div>`;
 }
 /* write screens */
 const xwDone = u => (XWR[u.key] || 0) >= 90;
