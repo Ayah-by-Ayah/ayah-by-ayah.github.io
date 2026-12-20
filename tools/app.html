@@ -1565,6 +1565,7 @@ function xEnsure(){
   if (X && X.key === k && X.trLang === S.trLang) return true;
   const doc = xLearn(E.s); if (!doc) return false;
   /* the grammar file gives every word of the range, so wait for it too (a failed load falls back to the noun and verb tables) */
+  if (!XGR.fr) { if (!XGR.frp) { XGR.frp = 1; Promise.all([loadForms().catch(() => {}), fetch("lemroot.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { XLR = d; }).catch(() => {})]).then(() => { XGR.fr = 1; if (!M && S.view === "exercise") render(); }); } return false; }
   if (!(E.s in XGR)) { if (!XGR["p" + E.s]) { XGR["p" + E.s] = 1; loadGrammar(E.s).then(g => { XGR[E.s] = g; }, () => { XGR[E.s] = null; }).then(() => { delete XGR["p" + E.s]; if (!M && S.view === "exercise") render(); }); } return false; }
   const gram = XGR[E.s], whole = xItems(doc);
   let all = xItems(doc, E.from, E.to);
@@ -1640,6 +1641,68 @@ function xDistract(w, get, n, kindOnly){
   }
   return out.length >= n ? out : null;
 }
+/* ---- plural and verb-form options from the same root (forms.json + lemroot.json) ---- */
+let XLR = null, XRI = null;
+const xFirst = v => String(v || "").split(/[،,]/)[0].trim();
+/* comparison key: ignores the case ending, alif wasla and the fatha written before alif, keeps the inner vowels that make the test */
+const xFK = v => xFirst(v).replace(/\u0640/g, "").replace(/ٱ/g, "ا").replace(/^ا[\u064E-\u0650]/, "ا").replace(/\u064E(?=ا)/g, "").replace(/[\u064B-\u0652]+$/, "");
+const xOkWord = v => !!v && v !== "—" && /^[\u0621-\u0652\u0670\u0671\s]+$/.test(v);
+function xRootIx(){
+  if (XRI) return XRI; if (!FORMS || !XLR) return null;
+  const by = {}, key = {};
+  for (const [k, tab] of [["n", FORMS.n || {}], ["v", FORMS.v || {}]]) for (const L in tab) {
+    const r = XLR[L], f = tab[L]; if (!r || !f) continue;
+    (by[r] = by[r] || []).push({k, f});
+    const h = xFK(f[0]); if (h && !key[k + h]) key[k + h] = r;
+  }
+  return (XRI = {by, key});
+}
+function xRootOf(w){
+  if (w.rt !== undefined) return w.rt;
+  let r = ""; const g = X.gram;
+  if (g) for (const e of w.ex || []) {
+    if (e.i < 0) continue;
+    const ww = (g[e.a-1] || [])[e.i];
+    for (const seg of ww ? ww[2] : []) { if (/PREF|SUFF/.test(seg[2] || "")) continue; const m = String(seg[2] || "").match(/ROOT:([^|]+)/); if (m) { r = m[1]; break; } }
+    if (r) break;
+  }
+  if (!r) { const I = xRootIx(); if (I) r = I.key[(w.k === "v" ? "v" : "n") + xFK(w.a)] || ""; }
+  return (w.rt = r);
+}
+/* up to 3 wrong options of the same root, closest kind first: for a plural, plurals of the root's other nouns, then their singulars, then maṣdars;
+   for a muḍāriʿ, maṣdar or amr, the same form of the root's other verbs, then the nearest other forms */
+function xRootOpts(w, field, ans){
+  const I = xRootIx(), r = I && w.k !== "o" ? xRootOf(w) : ""; if (!r || !I.by[r]) return {ch: [], r: ""};
+  const own = xFK(w.a), mine = e => e.k === (w.k === "v" ? "v" : "n") && xFK(e.f[0]) === own;
+  const bad = new Set([xFK(ans), own]);
+  for (const v of [w.p, w.p1, w.d, w.sm, w.i]) for (const x of String(v || "").split(/[،,]/)) if (field === "p1" ? v === w.p || v === w.p1 : v === w[field]) bad.add(xFK(x));
+  for (const e of I.by[r]) if (mine(e)) { if (field === "p1" && e.k === "n") for (const x of e.f[1] || []) bad.add(xFK(x[0])); if (field === "sm" && e.k === "v") for (const x of e.f[3] || []) bad.add(xFK(x)); }
+  const ents = I.by[r], oth = ents.filter(e => !mine(e)), me = ents.filter(mine);
+  const nPl = es => es.filter(e => e.k === "n").flatMap(e => (e.f[1] || []).map(x => x[0])), nSg = es => es.filter(e => e.k === "n").map(e => e.f[0]);
+  const vF = (es, i) => es.filter(e => e.k === "v").flatMap(e => i === 3 ? (e.f[3] || []) : [e.f[i]]);
+  const tiers = field === "p1" ? [nPl(oth), nSg(oth), vF(oth, 3)]
+    : field === "d" ? [vF(oth, 1), vF(oth, 2).concat(vF(me, 2)), vF(oth, 0)]
+    : field === "i" ? [vF(oth, 2), vF(oth, 1).concat(vF(me, 1)), vF(oth, 0)]
+    : [vF(oth, 3), nSg(oth), vF(me, 1).concat(vF(me, 2))];
+  const out = [], seen = new Set(bad);
+  for (const tier of tiers) for (const v of xShuf(tier)) {
+    if (out.length >= 3) break;
+    const k = xFK(v); if (!xOkWord(v) || !k || seen.has(k)) continue;
+    seen.add(k); out.push(v.trim());
+  }
+  return {ch: out, r};
+}
+/* more wrong options from the word pool, when the root has too few */
+function xMore(w, get, have, n){
+  if (n <= 0) return [];
+  const seen = new Set(have.map(xFK)), out = [];
+  for (const kindOnly of [true, false]) for (const x of xShuf(xDPool())) {
+    if (out.length >= n) return out;
+    if (x.id === w.id || (kindOnly && x.k !== w.k)) continue;
+    const v = get(x), k = xFK(v); if (!xOkWord(v) || seen.has(k)) continue; seen.add(k); out.push(v);
+  }
+  return out;
+}
 function xMkQ(w, types){
   types = types || ["ar2en", "en2ar", "plural", "verb"];
   const can = t => types.includes(t), opts = [];
@@ -1651,12 +1714,16 @@ function xMkQ(w, types){
   let q = null, d;
   if (t === "ar2en") { d = xDistract(w, x => x.m, 3, true); if (d) q = {t, title: "What does this word mean?", ar: w.a, ch: d.concat([w.m]), ans: w.m, arc: false}; }
   else if (t === "en2ar") { d = xDistract(w, x => x.a, 3, true); if (d) q = {t, title: "Which Arabic word means…", en: w.m, ch: d.concat([w.a]), ans: w.a, arc: true}; }
-  else if (t === "plural") { d = xDistract(w, x => x.k === "n" ? x.p1 : "", 3, true); if (d) q = {t, title: "Plural of this noun?", ar: w.a, sub: w.m, ch: d.concat([w.p1]), ans: w.p1, arc: true}; }
+  else if (t === "plural") {
+    const ans = xFirst(w.p1), R = xRootOpts(w, "p1", ans);
+    d = R.ch.concat(xMore(w, x => x.k === "n" ? xFirst(x.p1) : "", [ans].concat(R.ch), 3 - R.ch.length));
+    if (d.length >= 3) q = {t, title: "Plural of this noun?", ar: w.a, sub: w.m, ch: d.concat([ans]), ans, arc: true, rt: R.ch.length >= 2 ? R.r : ""};
+  }
   else if (t === "verb") {
     const f = [["d", "Muḍāriʿ (present)"], ["sm", "Maṣdar (verbal noun)"], ["i", "Amr (command)"]].filter(z => w[z[0]] && w[z[0]] !== "—");
-    const z = f[Math.floor(Math.random() * f.length)];
-    d = xDistract(w, x => x.k === "v" && x[z[0]] && x[z[0]] !== "—" ? x[z[0]] : "", 3, true);
-    if (d) q = {t, title: z[1] + " of this verb?", ar: w.a, sub: w.m, ch: d.concat([w[z[0]]]), ans: w[z[0]], arc: true};
+    const z = f[Math.floor(Math.random() * f.length)], ans = xFirst(w[z[0]]), R = xRootOpts(w, z[0], ans);
+    d = R.ch.concat(xMore(w, x => x.k === "v" && x[z[0]] && x[z[0]] !== "—" ? xFirst(x[z[0]]) : "", [ans].concat(R.ch), 3 - R.ch.length));
+    if (d.length >= 3) q = {t, title: z[1] + " of this verb?", ar: w.a, sub: w.m, ch: d.concat([ans]), ans, arc: true, rt: R.ch.length >= 2 ? R.r : ""};
   }
   if (!q) { d = xDistract(w, x => x.m, 3, true) || xDistract(w, x => x.m, 3, false) || []; q = {t: "ar2en", title: "What does this word mean?", ar: w.a, ch: d.concat([w.m]), ans: w.m, arc: false}; }
   q.w = w; q.ch = xShuf(q.ch); return q;
@@ -1732,7 +1799,7 @@ function xQuiz(){
     return h;
   }
   if (q.ar) h += `<div class="qa" lang="ar" dir="rtl">${esc(q.ar)}</div>`;
-  if (q.sub) h += `<div class="hint">${esc(q.sub)}</div>`;
+  if (q.sub) h += `<div class="hint">${esc(q.sub)}${q.rt ? ` · options from the root <span lang="ar" dir="rtl">${esc(spaced(q.rt))}</span>` : ""}</div>`;
   if (q.en) h += `<div class="qe">${esc(q.en)}</div>`;
   h += `<div class="ch">` + q.ch.map((c, k) => `<button type="button" data-xa="${k}"${q.arc ? ` class="xar" lang="ar"` : ""}${done ? " disabled" : ""}${done ? ` data-st="${c === q.ans ? "ok" : k === q.pick ? "no" : ""}"` : ""}>${esc(c)}</button>`).join("") + `</div>`;
   if (done) {
