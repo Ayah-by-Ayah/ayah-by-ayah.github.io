@@ -2258,7 +2258,7 @@ function xWConv(ta){
   let p = 0; const m = Math.min(old.length, v.length); while (p < m && old[p] === v[p]) p++;
   let q = 0; while (q < m - p && old[old.length - 1 - q] === v[v.length - 1 - q]) q++;
   const ins = v.slice(p, v.length - q), suf = v.slice(v.length - q);
-  if (!/[A-Za-z0-9;?,%*\/<>]/.test(ins)) { W.val[k] = v; W.dk[k] = -1; if (pv) pv.textContent = ""; return; }
+  if (!/[A-Za-z0-9;?,%*\/<>~]/.test(ins)) { W.val[k] = v; W.dk[k] = -1; if (pv) pv.textContent = ""; return; }
   const r = kpRun(v.slice(0, p), ins, W.dk[k] === p && p > 0), nv = r.o + suf, cp = r.o.length;
   if (nv !== v) { ta.value = nv; try { ta.setSelectionRange(cp, cp); } catch (e) {} }
   W.val[k] = nv; W.dk[k] = r.dk ? cp : -1; if (pv) pv.textContent = "";
