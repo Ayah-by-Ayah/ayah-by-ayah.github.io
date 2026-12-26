@@ -3115,11 +3115,23 @@ async function flagsAct(act, d){
      id ("bm:last" or "f:<flag id>") | kind ("bm"|"flag") | updatedAt (ms) | deleted (1|0) | data (JSON) | device
    Newest updatedAt wins for each item; a delete is a row with deleted=1, so deletions travel too.
    Editor (this artifact): reads and writes the tab with the viewer's Google Sheets connector (mcp capability).
-   Phone (static mode): talks to a small Google Apps Script web app whose /exec link is pasted once on the phone
-   (kept in localStorage "aba.sync.url"). The script is shown in the editor's "Phone sync" window (SYNC_SCRIPT). */
+   Public site (phone app, Chrome): posts to his Google Apps Script web app (SYNC_URL, the same script as the Kashf/Library
+   flags, with an "aba" branch). Only devices he switched on sync: opening the site once with #sync-<token> (SYNC_TOKH is the
+   SHA-256 of the token) sets localStorage "aba.sync.on". Synced: last-read bookmark (bm:last), word flags (f:<id>) and
+   unfamiliar-word marks (u:<encoded lemma key>). */
 const SYNC_SHEET = "1ctAy9Vt9DZ9TVrvUQPvqd4APehvLuxo48ffDPTELAJU", SYNC_TAB = "Ayah by Ayah sync", SYNC_SRV = "Google Sheets";
 const SY = {busy: false, again: false, timer: 0, last: +(store.get("aba.sync.last") || 0), err: "", errCode: "", pulled: 0, pushed: 0, mcp: null, ready: false};
-const syncUrl = () => { const u = store.get("aba.sync.url") || ""; return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u) ? u : ""; };
+const SYNC_TOK_EDITOR = typeof window.__ABA_TOK === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(window.__ABA_TOK) ? window.__ABA_TOK : ""; // set only in the private artifact's wrapper
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbw3jk91uLYr1G6f08coa3sbFbjJdY5WRsWZUT8oE4fQ6IMzZbA8w-OAWi81ZihsbJEdEQ/exec", SYNC_TOKH = "5f883b4c43a2e7483b76b3c65fd522377f3eec14f5e7163223fc144c9a051967";
+const syncUrl = () => store.get("aba.sync.on") === "1" ? SYNC_URL : "";
+async function syncFromHash(){ /* #sync-<token> switches sync on for this browser */
+  const m = /^#sync-([A-Za-z0-9_-]{16,64})$/.exec(location.hash || ""); if (!m) return false;
+  let ok = false;
+  try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(m[1])); ok = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("") === SYNC_TOKH; } catch {}
+  try { history.replaceState(null, "", location.pathname + "#surahs"); } catch {}
+  if (ok) { store.set("aba.sync.on", "1"); toast("Sync is on for this device"); }
+  return ok;
+}
 const flagCan = () => !!((S.admin && S.db && !S.static) || (S.static && syncUrl()));
 const syncOn = () => !S.Q ? false : S.static ? !!syncUrl() : !!(S.admin && SY.mcp && S.flagsReady);
 function syncJSON(k, d){ try { const v = JSON.parse(store.get(k) || "null"); return v && typeof v === "object" ? v : d; } catch { return d; } }
@@ -3171,20 +3183,36 @@ function syncLocalItems(){
     else { const data = {}; for (const k of FLAG_FIELDS) if (f[k] !== undefined) data[k] = f[k]; out.push({id: "f:" + f.id, kind: "flag", updatedAt: t, deleted: false, data}); }
   }
   if (!S.static) { const have = new Set(out.map(x => x.id)); for (const [id, t] of Object.entries(flagTombs())) if (!have.has("f:" + id)) out.push({id: "f:" + id, kind: "flag", updatedAt: +t, deleted: true, data: {}}); }
+  if (typeof UMK !== "undefined") {
+    for (const [k, v] of Object.entries(UMK)) out.push({id: "u:" + umEnc(k), kind: "u", updatedAt: +(v && v.t) || 1, deleted: false, data: Object.assign({k}, v)});
+    for (const [k, t] of Object.entries(umDel())) if (!UMK[k]) out.push({id: "u:" + umEnc(k), kind: "u", updatedAt: +t, deleted: true, data: {k}});
+  }
   return out;
 }
+const umEnc = k => encodeURIComponent(k).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+const umDel = () => syncJSON("aba.umark.del", {});
 function syncParse(r){ // a row from the sheet or the script -> item
-  if (!r || typeof r.id !== "string" || !/^(bm:last|f:[A-Za-z0-9_-]{1,80})$/.test(r.id)) return null;
+  if (!r || typeof r.id !== "string" || !/^(bm:last|f:[A-Za-z0-9_-]{1,80}|u:[A-Za-z0-9_%.~-]{1,200})$/.test(r.id)) return null;
   let data = r.data;
   if (typeof data === "string") { try { data = data ? JSON.parse(data) : {}; } catch { data = {}; } }
   const del = r.deleted === true || r.deleted === 1 || String(r.deleted) === "1" || String(r.deleted).toUpperCase() === "TRUE";
-  return {id: r.id, kind: r.id.startsWith("bm:") ? "bm" : "flag", updatedAt: Number(r.updatedAt) || 0, deleted: del, data: data && typeof data === "object" ? data : {}};
+  return {id: r.id, kind: r.id.startsWith("bm:") ? "bm" : r.id.startsWith("u:") ? "u" : "flag", updatedAt: Number(r.updatedAt) || 0, deleted: del, data: data && typeof data === "object" ? data : {}};
 }
 async function syncApplyRemote(it){
   if (it.kind === "bm") {
     if (it.deleted) { store.set("aba.bm", ""); store.set("aba.bm.del", String(it.updatedAt)); }
     else { const s = +it.data.s, a = +it.data.a; if (!S.Q || !validRef(s, a)) return; store.set("aba.bm", JSON.stringify({s, a, t: it.updatedAt})); }
     bmRefresh(); return "bm";
+  }
+  if (it.kind === "u") {
+    let k = ""; try { k = decodeURIComponent(it.id.slice(2)); } catch { return; }
+    if (!/^[LS]:/.test(k) || k.length > 120) return;
+    const del = umDel();
+    if (it.deleted) { delete UMK[k]; del[k] = it.updatedAt; }
+    else { const d = it.data || {}; UMK[k] = {s: +d.s || 0, a: +d.a || 0, w: +d.w || 0, word: String(d.word || "").slice(0, 80), gloss: String(d.gloss || "").slice(0, 120), t: it.updatedAt}; delete del[k]; }
+    store.set("aba.umark", JSON.stringify(UMK)); store.set("aba.umark.del", JSON.stringify(del));
+    umRefreshTokens(); if (typeof X !== "undefined" && X) X.mkv = (X.mkv || 0) + 1;
+    return "u";
   }
   const id = it.id.slice(2);
   if (S.static) {
@@ -3240,7 +3268,7 @@ async function syncEditor(){
 }
 async function syncPhone(){
   const items = syncLocalItems().map(it => ({id: it.id, kind: it.kind, updatedAt: it.updatedAt, deleted: it.deleted, data: JSON.stringify(it.data || {}), device: "phone"}));
-  const res = await fetch(syncUrl(), {method: "POST", body: JSON.stringify({items}), redirect: "follow", cache: "no-store"});
+  const res = await fetch(syncUrl(), {method: "POST", body: JSON.stringify({aba: 1, items}), redirect: "follow", cache: "no-store"});
   if (!res.ok) throw Object.assign(new Error("http " + res.status), {code: "http"});
   const j = await res.json();
   if (!j || !j.ok || !Array.isArray(j.items)) throw Object.assign(new Error((j && j.error) || "bad answer"), {code: "script"});
@@ -3259,7 +3287,7 @@ async function syncNow(manual){
   try {
     const r = S.static ? await syncPhone() : await syncEditor();
     SY.last = Date.now(); store.set("aba.sync.last", String(SY.last)); SY.err = ""; SY.errCode = ""; SY.pulled = r.pulled; SY.pushed = r.pushed;
-    if (r.pulledKinds.includes("bm")) render();
+    if (r.pulledKinds.includes("bm") || r.pulledKinds.includes("u")) render();
     if (manual && !(M && M.type === "sync")) toast(r.pulled ? `Synced: ${r.pulled} change${r.pulled === 1 ? "" : "s"} came in` : "Synced");
   } catch (e) {
     SY.errCode = (e && e.code) || "error";
@@ -3279,7 +3307,7 @@ async function syncNow(manual){
   if (M && M.type === "sync") drawSync();
   if (SY.again) { SY.again = false; syncSoon(1500); }
 }
-function syncSoon(ms){ clearTimeout(SY.timer); if (syncOn()) SY.timer = setTimeout(() => syncNow(false), ms || 2500); }
+function syncSoon(ms){ clearTimeout(SY.timer); if (SY.ready || syncOn()) SY.timer = setTimeout(() => { if (!S.Q && SY.ready && (SY.wait = (SY.wait || 0) + 1) < 120) return syncSoon(1000); syncNow(false); }, ms || 2500); }
 function syncStart(){
   if (SY.ready) return; SY.ready = true;
   const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText();
@@ -3288,10 +3316,11 @@ function syncStart(){
   window.addEventListener("online", () => syncSoon(1000));
   setInterval(() => { if (document.visibilityState === "visible") syncSoon(100); }, S.static ? 300000 : 120000);
 }
-const syncBtnText = () => S.static ? (syncUrl() ? (SY.err ? "⇅ Sync ⚠" : "⇅ Sync") : "⇅ Sync") : (SY.err ? "⇅ Phone sync ⚠" : "⇅ Phone sync");
+const syncBtnText = () => S.static ? (SY.err ? "⇅ Sync ⚠" : "⇅ Sync") : (SY.err ? "⇅ Sync ⚠" : "⇅ Sync");
 function addSyncButtons(){
   const bar = $(".langbar"); if (!bar || document.getElementById("sync-btn")) return;
-  const b = document.createElement("button"); b.type = "button"; b.id = "sync-btn"; b.className = "btn ghost small"; b.dataset.syncopen = ""; b.title = "Share the last-read bookmark and word flags with the Claude version"; b.textContent = syncBtnText(); bar.appendChild(b);
+  if (S.static && !syncUrl()) return; // public visitors see nothing
+  const b = document.createElement("button"); b.type = "button"; b.id = "sync-btn"; b.className = "btn ghost small"; b.dataset.syncopen = ""; b.title = "Bookmark, flags and unfamiliar words are kept the same on all your devices"; b.textContent = syncBtnText(); bar.appendChild(b);
   if (S.static) addPhoneFlagBtn();
 }
 function addPhoneFlagBtn(){ // the phone's Flags list, once sync is set up on this device
@@ -3305,86 +3334,18 @@ function openSync(){ if (blockedByMin()) return; M = {type: "sync", url: store.g
 function drawSync(){
   if (!M || M.type !== "sync") return;
   const st = SY.busy ? "Syncing…" : SY.err ? SY.err : SY.last ? `Last synced ${syncAgo(SY.last)}.` : "Not synced yet.";
-  let body;
-  if (S.static) {
-    body = syncUrl()
-      ? `<p>Your bookmark and flags sync with your Claude version of Ayah by Ayah: when the app opens, when you make a change, and every 5 minutes while it's open.</p>
-         <p class="small ${SY.err ? "err" : "muted"}" style="margin:0">${esc(st)}</p>
-         <div class="foot"><button type="button" class="btn ghost" data-m="sync-off">Stop syncing on this phone</button><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-now" ${SY.busy ? "disabled" : ""}>Sync now</button></div>`
-      : `<p>Sync is for the author's own phone. It sends the last-read bookmark and word flags to the Claude version of Ayah by Ayah and brings back the ones made there. Once it is on, “⚑ Flag” appears on word cards.</p>
-         <div class="field"><label for="sy-url">Sync link (it ends in /exec)</label><input id="sy-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(M.url)}"></div>
-         <p class="small muted" style="margin:0">You paste this link once. It stays on this phone only.</p>
-         <div class="err" id="m-err">${esc(M.err || "")}</div>
-         <div class="foot"><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-save">Save and sync</button></div>`;
-  } else {
-    const ok = !!SY.mcp;
-    body = `<p>Your last-read bookmark and word flags are shared with the Ayah by Ayah app on your phone through the “${esc(SYNC_TAB)}” tab of your Google Sheet “Arabic Apps Flags”. This page syncs when it opens, after each change, and every 2 minutes while it's open.</p>
-      <p class="small ${SY.err || !ok ? "err" : "muted"}" style="margin:0">${ok ? esc(st) : "Google Sheets isn't available to this page right now."}</p>
-      <details style="margin-top:10px"><summary><b>Set up the phone (once)</b></summary>
-        <ol class="small">
-          <li>On a computer, open script.google.com while signed in to the Google account that can edit “Arabic Apps Flags”, and press <b>New project</b>.</li>
-          <li>Delete what is in the editor and paste the script below (use <b>Copy script</b>).</li>
-          <li>Press <b>Deploy → New deployment</b>, choose type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, press <b>Deploy</b> and allow the permissions.</li>
-          <li>Copy the web app link (it ends in /exec). On the phone, open Ayah by Ayah, press <b>⇅ Sync</b> at the top, paste the link and press <b>Save and sync</b>.</li>
-        </ol>
-        <pre style="max-height:220px;overflow:auto;font-size:12px;white-space:pre">${esc(SYNC_SCRIPT)}</pre>
-        <button type="button" class="btn small" data-m="sync-copy">Copy script</button>
-      </details>
-      <div class="foot"><span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-now" ${SY.busy || !ok ? "disabled" : ""}>Sync now</button></div>`;
-  }
-  modal(`<div class="row"><h2>⇅ ${S.static ? "Sync with your Claude version" : "Phone sync"}</h2></div>${body}`);
+  const ok = S.static || !!SY.mcp;
+  const body = `<p>Your last-read bookmark, word flags and unfamiliar-word marks are kept the same in the Claude version and in the Ayah by Ayah app on your phone and computer. It syncs when the app opens, after each change, and every few minutes while it's open.</p>
+    <p class="small ${SY.err || !ok ? "err" : "muted"}" style="margin:0">${ok ? esc(st) : "Google Sheets isn't available to this page right now."}</p>
+    ${S.static || !SYNC_TOK_EDITOR ? "" : `<p class="small muted">To switch sync on in another browser or phone, open this link there once: <span style="user-select:all;word-break:break-all">https://ayah-by-ayah.github.io/#sync-${SYNC_TOK_EDITOR}</span></p>`}
+    <div class="foot">${S.static ? `<button type="button" class="btn ghost" data-m="sync-off">Stop syncing here</button>` : ""}<span class="spacer"></span><button type="button" class="btn" data-m="close">Close</button><button type="button" class="btn primary" data-m="sync-now" ${SY.busy || !ok ? "disabled" : ""}>Sync now</button></div>`;
+  modal(`<div class="row"><h2>⇅ Sync</h2></div>${body}`);
 }
 async function syncModalAct(act){
   if (act === "close") { closeModal(); return; }
   if (act === "sync-now") { syncNow(true); return; }
-  if (act === "sync-copy") { try { await navigator.clipboard.writeText(SYNC_SCRIPT); toast("Script copied"); } catch { toast("Couldn't copy. Select the script and copy it."); } return; }
-  if (act === "sync-off") { store.set("aba.sync.url", ""); SY.err = ""; const fl = document.getElementById("flag-btn"); if (fl) fl.remove(); const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText(); M.url = ""; drawSync(); toast("Sync stopped on this phone"); return; }
-  if (act === "sync-save") {
-    const u = (($("#sy-url") || {}).value || "").trim(); M.url = u;
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u)) { M.err = "That isn't a sync link. It starts with https://script.google.com/macros/s/ and ends in /exec."; drawSync(); return; }
-    store.set("aba.sync.url", u); M.err = ""; if (!SY.ready) syncStart(); addPhoneFlagBtn(); drawSync(); syncNow(true); return;
-  }
+  if (act === "sync-off") { store.set("aba.sync.on", ""); store.set("aba.sync.url", ""); SY.err = ""; const fl = document.getElementById("flag-btn"); if (fl) fl.remove(); const fb = document.getElementById("sync-btn"); if (fb) fb.textContent = syncBtnText(); closeModal(); if (fb) fb.remove(); toast("Sync stopped here"); return; }
 }
-const SYNC_SCRIPT = `// Ayah by Ayah phone sync. Deploy as a Web app: Execute as Me, Who has access: Anyone.
-const SHEET_ID = '${SYNC_SHEET}';
-const TAB = '${SYNC_TAB}';
-function tab_() { return SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB); }
-function read_(s) {
-  const n = s.getLastRow();
-  if (n < 2) return [];
-  return s.getRange(2, 1, n - 1, 6).getValues().map(function (r, i) {
-    return {row: i + 2, id: String(r[0]), kind: String(r[1]), updatedAt: Number(r[2]) || 0,
-      deleted: String(r[3]) === '1' || r[3] === true, data: String(r[4] || ''), device: String(r[5] || '')};
-  }).filter(function (x) { return x.id; });
-}
-function list_(s) { return read_(s).map(function (x) { delete x.row; return x; }); }
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet() { return out_({ok: true, items: list_(tab_())}); }
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const body = JSON.parse((e.postData && e.postData.contents) || '{}');
-    const s = tab_(), by = {};
-    read_(s).forEach(function (x) { if (!by[x.id] || by[x.id].updatedAt < x.updatedAt) by[x.id] = x; });
-    (body.items || []).slice(0, 1000).forEach(function (it) {
-      if (!it || typeof it.id !== 'string' || !/^(bm:last|f:[A-Za-z0-9_-]{1,80})$/.test(it.id)) return;
-      const t = Number(it.updatedAt) || 0, old = by[it.id];
-      if (old && old.updatedAt >= t) return;
-      const row = [it.id, it.id.indexOf('bm:') === 0 ? 'bm' : 'flag', t, it.deleted ? 1 : 0,
-        String(it.data || '{}').slice(0, 6000), String(it.device || '').slice(0, 20)];
-      if (old) s.getRange(old.row, 1, 1, 6).setValues([row]);
-      else { s.appendRow(row); }
-      by[it.id] = {row: old ? old.row : s.getLastRow(), updatedAt: t};
-    });
-    return out_({ok: true, items: list_(s)});
-  } catch (err) {
-    return out_({ok: false, error: String(err)});
-  } finally {
-    lock.releaseLock();
-  }
-}`;
-
 /* ----- Move word-tied Q&As into Morphology ----- */
 function stripVerify(md){
   if (!md) return "";
@@ -4360,7 +4321,7 @@ const irabOf = (s,a) => (S.irab.s === s ? S.irab.map[a] : null);
 
 
 /* ---------- unfamiliar words: marked while reading (tap a word, "Mark as unfamiliar") or in the Exercise word list.
-   Kept on this device (localStorage "aba.umark"), one entry per lemma, so every form of the word counts.
+   Kept in localStorage "aba.umark" (unmarks in "aba.umark.del"), one entry per lemma, so every form of the word counts; synced like the bookmark (Phone sync section).
    The Exercise tab puts marked words first; with nothing marked it works as before. ---------- */
 const UMK = (() => { try { const v = JSON.parse(store.get("aba.umark") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } })();
 const umNH = w => String(w || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/ٱ/g, "ا");
@@ -4374,9 +4335,11 @@ const umCount = () => Object.keys(UMK).length;
 const umOn = w => { const k = umKeyOf(w); return !!(k && UMK[k]); };
 function umToggle(s, a, j, words){
   const ws = words || (FW[s] && FW[s][a-1]), w = ws && ws[j], k = umKeyOf(w); if (!k) return false;
-  if (UMK[k]) { delete UMK[k]; toast("Unmarked"); }
-  else { UMK[k] = {s, a, w: j + 1, word: w[2].map(x => x[0]).join(""), gloss: String(w[1] || "").slice(0, 120), t: Date.now()}; toast("Marked as unfamiliar. The exercises will put it first."); }
-  store.set("aba.umark", JSON.stringify(UMK));
+  const del = (() => { try { return JSON.parse(store.get("aba.umark.del") || "{}") || {}; } catch { return {}; } })();
+  if (UMK[k]) { delete UMK[k]; del[k] = Date.now(); toast("Unmarked"); }
+  else { UMK[k] = {s, a, w: j + 1, word: w[2].map(x => x[0]).join(""), gloss: String(w[1] || "").slice(0, 120), t: Date.now()}; delete del[k]; toast("Marked as unfamiliar. The exercises will put it first."); }
+  store.set("aba.umark", JSON.stringify(UMK)); store.set("aba.umark.del", JSON.stringify(del));
+  if (typeof syncSoon === "function") syncSoon();
   umRefreshTokens();
   if (typeof X !== "undefined" && X) X.mkv = (X.mkv || 0) + 1;
   return !!UMK[k];
@@ -6991,7 +6954,7 @@ async function loadStatic(){
     S.vocab = d.vocab || {};
     S.dbState = "ok";
     reindex(); render();
-    addSyncButtons(); syncStart();
+    syncFromHash().then(() => { addSyncButtons(); if (syncUrl()) syncStart(); });
     const nav = () => { const y = window.scrollY; fromHash(); render(); if (S.view !== "surah") window.scrollTo(0, 0); };
     window.addEventListener("popstate", nav);
   } catch { S.dbState = "none"; render(); }
