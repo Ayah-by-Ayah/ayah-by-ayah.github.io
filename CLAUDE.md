@@ -145,9 +145,10 @@ One self-contained file, `ayah-by-ayah-offline.html` (~9 MB; not committed, rebu
 - Can also apply a sync file by hand with ArtifactData if he sends it here (check the same conflict rule).
 - Offline limits: Google fonts (IBM Plex, Scheherazade…) are not embedded, so non-Arabic UI text falls back to system fonts; IndoPak font is embedded.
 
-## Phone sync (19 Dec 2026)
-His phone app is the public site installed on Android. The **last-read bookmark** and **word flags** sync between the phone and the editor:
-- Shared store: tab **"Ayah by Ayah sync"** of his Google Sheet **"Arabic Apps Flags"** (id `1ctAy9Vt9DZ9TVrvUQPvqd4APehvLuxo48ffDPTELAJU`; the Kashf/Library flag script only uses the first tab). One row per item: `id` (`bm:last` or `f:<flag id>`) | `kind` | `updatedAt` ms | `deleted` 1/0 | `data` JSON | `device`. Newest `updatedAt` wins per item; deletions are rows with `deleted=1`.
-- Editor: syncs through his **Google Sheets connector** (artifact `mcp` capability) on open, after each change, every 2 min while open, and "⇅ Phone sync" → Sync now. First use asks him to Allow Google Sheets for the page. Code: "Phone sync" section in app.html (`SY`, `syncEditor`, `syncPhone`, `syncNow`, `drawSync`, `SYNC_SCRIPT`). Flags carry `updatedAt` now; editor deletes are remembered in localStorage `aba.flagtomb` until the sheet has them.
-- Phone: talks to a Google **Apps Script web app** (code = `SYNC_SCRIPT`, shown with a Copy button in the editor's "⇅ Phone sync" window), whose /exec link he pastes once in "⇅ Sync" on the phone (localStorage `aba.sync.url`; the link is the only secret, so it is never in the site's code). Syncs on open, after changes, when back online/visible and every 5 min. "⚑ Flag" on word cards and the "⚑ Flags (n)" list appear on the public site only on a device with sync set up; phone flags live in localStorage `aba.flags`.
-- The Apps Script must run as an account that can edit "Arabic Apps Flags" (tanveer.spenserv@gmail.com already can).
+
+## Phone sync (rebuilt 26 Dec 2026: no setup)
+He uses Ayah by Ayah in four places: the Claude version on phone and laptop, the installed public site on his phone, and the public site in Chrome on his laptop. All four share the last-read bookmark, word flags and unfamiliar-word marks.
+- Store: tab "Ayah by Ayah sync" of his Google Sheet "Arabic Apps Flags". Ids `bm:last`, `f:<flag id>`, `u:<encodeURIComponent(lemma key)>`; newest `updatedAt` wins; deletes are rows with deleted=1.
+- Claude version: Google Sheets connector (artifact `mcp` capability). The artifact wrapper sets `window.__ABA_TOK` (the switch-on token); keep it out of tools/app.html and the public site, and keep the wrapper when republishing.
+- Public site: posts `{aba:1, items}` to his existing flag Apps Script (`SYNC_URL` in app.html; it has an `aba` branch since 26 Dec, version 2 of the same deployment). A device is switched on once by opening the site with `#sync-<token>` (the Claude version's "⇅ Sync" window shows the link); public visitors see no Sync or Flag buttons.
+- Code: "Phone sync" section of app.html; marks in `umToggle`.
