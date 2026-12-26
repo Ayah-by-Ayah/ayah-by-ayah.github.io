@@ -791,6 +791,11 @@ function bmRefresh(){
   const tb = document.getElementById("bm-go"); if (tb) tb.outerHTML = bmGoBtn();
 }
 function bmGoBtn(){ const b = bmGet(); return b ? `<button type="button" class="btn" id="bm-go" data-go="${b.s}:${b.a}" title="Saved ${bmAgo(b.t)}">🔖 Last read ${b.s}:${b.a}</button>` : `<span id="bm-go"></span>`; }
+function syncCard(){ /* Claude version only: one tap on the phone switches sync on in the installed app */
+  if (typeof SYNC_TOK_EDITOR === "undefined" || !SYNC_TOK_EDITOR || S.static || store.get("aba.synccard.hide") === "1") return "";
+  return `<div class="bmcard"><div><div class="bmt">⇅ Sync your phone app</div><div class="bmw">On your phone, tap the button once. Your bookmark, flags and marked words then stay the same in the phone app too.</div></div>
+    <span class="spacer"></span><a class="btn primary" href="https://ayah-by-ayah.github.io/#sync-${SYNC_TOK_EDITOR}" target="_blank" rel="noopener">Turn on in phone app</a><button type="button" class="btn ghost small" data-synccardhide="1">Hide</button></div>`;
+}
 function bmCard(){
   const b = bmGet(); if (!b) return "";
   const su = surahOf(b.s);
@@ -1186,7 +1191,7 @@ function viewSurahs(){
       <span class="chip wa">${S.words.length} word analys${S.words.length===1?"is":"es"}</span>
     </span>
   </div>
-  ${bmCard()}
+  ${bmCard()}${syncCard()}
   <div class="sgrid">
     ${list.map(s => `<button type="button" class="scard" data-surah="${s.n}">
       <span class="no">${s.n}</span><span class="tl">${esc(s.tl)}</span><span class="arn" lang="ar">${esc(s.ar)}</span>
@@ -6391,6 +6396,7 @@ document.addEventListener("click", async (ev) => {
   if (d.go) { if (!M?.min) closeModal(); return goRef(d.go); }
   if (d.vtoggle !== undefined) { S.vocabOpen = !S.vocabOpen; render(); if (S.vocabOpen) requestAnimationFrame(() => document.getElementById("vocab")?.scrollIntoView({block:"start"})); return; }
   if (d.bm) { bmToggle(d.bm); if (d.bmclear) render(); return; }
+  if (d.synccardhide) { store.set("aba.synccard.hide", "1"); render(); toast("Hidden. The link is also in ⇅ Sync at the top."); return; }
   if (d.jump) {
     const el = document.getElementById(d.jump); if (!el) return;
     const y = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - (d.jump === "tbl-top" ? 0 : 56));
@@ -6936,6 +6942,7 @@ async function loadStatic(){
     S.dbState = "ok";
     reindex(); render();
     syncFromHash().then(() => { addSyncButtons(); if (syncUrl()) syncStart(); });
+    window.addEventListener("hashchange", () => { if (/^#sync-/.test(location.hash)) syncFromHash().then(on => { if (on) { addSyncButtons(); addPhoneFlagBtn(); if (!SY.ready) syncStart(); else syncSoon(300); render(); } }); });
     const nav = () => { const y = window.scrollY; fromHash(); render(); if (S.view !== "surah") window.scrollTo(0, 0); };
     window.addEventListener("popstate", nav);
   } catch { S.dbState = "none"; render(); }
